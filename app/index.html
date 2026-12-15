@@ -3,193 +3,288 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Manajemen Konten NH — Real-Time</title>
-<meta name="description" content="Dashboard real-time Manajemen Konten NH: antrean, jadwal, statistik, persetujuan.">
+<title>Manajemen Konten</title>
+<meta name="description" content="Manajemen Konten NH real-time: channel, antrean, jadwal, statistik, persetujuan.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1f18">
+<meta name="theme-color" content="#1d120b">
 <link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
-:root{--bg:#0b1f18;--card:#122b21;--card2:#173628;--emas:#f2c94c;--teks:#f4f7f5;--redup:#b9cdc2;--garis:#26503d;--hijau:#3ddc84;--merah:#ff7a6b;--biru:#6bc5ff}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks);padding-bottom:84px}
-header{position:sticky;top:0;background:rgba(11,31,24,.96);border-bottom:1px solid var(--garis);padding:14px 16px;z-index:5}
-header h1{margin:0;font-size:1.25rem;color:var(--emas)}header p{margin:2px 0 0;color:var(--redup);font-size:.85rem}
-main{max-width:900px;margin:0 auto;padding:16px}
-.kartu{background:var(--card);border:1px solid var(--garis);border-radius:16px;padding:16px;margin:0 0 14px}
-.kartu h2{margin:0 0 10px;font-size:1.05rem;color:var(--emas)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
-.stat{font-size:1.6rem;font-weight:700}.label{color:var(--redup);font-size:.85rem}
-.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;border:1px solid var(--garis);margin-right:6px}
-.pill.ok{color:var(--hijau)}.pill.tunggu{color:var(--emas)}.pill.info{color:var(--biru)}
-button{background:var(--emas);color:#1a1405;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:1rem;cursor:pointer}
-button.sekunder{background:var(--card2);color:var(--teks);border:1px solid var(--garis)}
-button.bahaya{background:transparent;color:var(--merah);border:1px solid var(--merah)}
+:root{--bg:#1d120b;--kartu:#2e1d12;--kotak:#3a2718;--oranye:#ff8a3d;--teks:#fff6ea;--redup:#e8d5bd;--garis:#5a3d24;--hijau:#7ee2a8;--merah:#ff9a8a}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks)}
+main{max-width:920px;margin:0 auto;padding:18px 16px 40px}
+.ringkasan{font-size:1.02rem;line-height:1.45;color:var(--redup)}
+.sinkron{font-weight:800;font-size:1.12rem;margin:14px 0}
+.kartu{background:var(--kartu);border-radius:26px;padding:18px;margin:0 0 18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{background:var(--kotak);border-radius:20px;padding:20px 10px;text-align:center}
+.stat b{display:block;font-size:2rem;line-height:1.1}
+.stat span{color:var(--redup);font-size:.98rem}
+.catatan{color:var(--redup);line-height:1.5;margin:16px 4px 2px}
+.tab{background:var(--kartu);border-radius:26px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}
+.tab button{background:none;border:0;color:var(--teks);font-size:1.08rem;font-weight:700;text-align:left;padding:14px 16px;border-radius:999px;cursor:pointer}
+.tab button.aktif{background:var(--oranye);color:#2a1607}
+.baris{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:0 0 16px}
+.pil{background:var(--kartu);color:var(--teks);border:1px solid var(--garis);border-radius:999px;padding:12px 22px;font-size:1rem;font-weight:700;cursor:pointer}
+.pil.aktif{background:var(--oranye);color:#2a1607;border-color:var(--oranye)}
+.antre{border:2px solid var(--oranye);border-radius:26px;padding:18px}
+.antre h2{margin:0 0 6px;font-size:1.5rem}
+.badge{background:var(--oranye);color:#2a1607;border-radius:999px;padding:2px 12px;font-size:1rem;vertical-align:middle}
+.job{background:var(--kotak);border-radius:20px;padding:16px;margin-bottom:14px}
+.job img,.job video{width:100%;aspect-ratio:9/12;object-fit:cover;border-radius:14px;background:#24160d}
+.job h3{margin:10px 0 6px;font-size:1.02rem;line-height:1.35}
+.kecil{color:var(--redup);font-size:.9rem;line-height:1.45;white-space:pre-wrap}
+.tag{display:inline-block;border:1px solid var(--garis);border-radius:999px;padding:2px 10px;font-size:.8rem;margin:0 6px 6px 0;color:var(--redup)}
+.tag.tunggu{color:#ffd27e}.tag.ok{color:var(--hijau)}
+button.utama{background:var(--oranye);color:#2a1607;border:0;border-radius:999px;padding:13px 22px;font-weight:800;font-size:1rem;cursor:pointer}
+button.tolak{background:none;color:var(--merah);border:1px solid var(--merah);border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer}
 button:disabled{opacity:.5}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--garis);background:#0e261c;color:var(--teks);margin:6px 0 12px;font-size:1rem}
-.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.kecil{font-size:.85rem;color:var(--redup)} .sembunyi{display:none}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0e261c;border-top:1px solid var(--garis);display:flex;z-index:5}
-nav button{flex:1;background:none;color:var(--redup);border-radius:0;padding:14px 4px;font-size:.9rem}
-nav button.aktif{color:var(--emas)}
-#statusKoneksi{font-weight:700}
+input,textarea,select{width:100%;padding:14px;border-radius:14px;border:1px solid var(--garis);background:#24160d;color:var(--teks);margin:6px 0 14px;font-size:1.05rem}
+label{color:var(--redup);font-weight:700}
+.sembunyi{display:none}
+.channel{display:flex;justify-content:space-between;gap:10px;background:var(--kotak);border-radius:18px;padding:16px;margin-bottom:12px}
+@media(max-width:560px){.stat b{font-size:1.65rem}.tab button{font-size:.98rem;padding:12px 12px}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Manajemen Konten NH</h1>
-  <p><span id="statusKoneksi">Menghubungkan…</span> · <span id="waktuSinkron">belum sinkron</span></p>
-</header>
 <main>
-  <section id="tab-ringkasan">
-    <div class="grid">
-      <div class="kartu"><div class="label">Total penayangan (semua channel)</div><div class="stat" id="statViews">—</div><div class="kecil" id="statViewsKet">Menunggu data backend</div></div>
-      <div class="kartu"><div class="label">Antrean menunggu persetujuan</div><div class="stat" id="statAntre">—</div><div class="kecil">Tidak ada yang tayang tanpa persetujuanmu</div></div>
-    </div>
-    <div class="kartu">
-      <h2>Statistik channel</h2>
-      <div id="daftarChannel"><p class="kecil">Masuk dengan email pemilik di tab Akun untuk melihat data live.</p></div>
-      <div class="baris" style="margin-top:12px">
-        <button id="tombolRefresh">Refresh statistik</button>
-        <span class="kecil" id="ketRefresh">Refresh meminta Muse menarik angka terbaru YouTube/Facebook lalu menulisnya ke backend; halaman ini memperbarui sendiri saat data masuk.</span>
-      </div>
-    </div>
+  <p class="ringkasan" id="ringkasan">4 destinasi · 165 publish diketahui · — tayangan diketahui · 16 komentar diketahui · — subscriber/pengikut · — antre · — menunggu persetujuan</p>
+  <p class="sinkron">Statistik terakhir disinkronkan: <span id="waktuSinkron">memuat…</span></p>
+
+  <section class="kartu" id="kartuLogin">
+    <h2 style="margin-top:0">🔐 Masuk pemilik</h2>
+    <p class="catatan" style="margin-top:0">Masuk dengan <b>password</b> atau <b>kode dari email</b>. Kode diketik di tablet ini, tidak perlu membuka tautan email.</p>
+    <label for="inEmail">Email pemilik</label>
+    <input id="inEmail" type="email" inputmode="email" autocomplete="email" value="dimyatikembat@gmail.com">
+    <label for="inPassword">Password</label>
+    <input id="inPassword" type="password" autocomplete="current-password" placeholder="password Manajemen Konten">
+    <div class="baris"><button class="utama" id="tombolPassword">Masuk dengan password</button></div>
+    <div class="baris"><button class="pil" id="tombolKode">Kirim kode ke email</button></div>
+    <label for="inOtp">Kode dari email</label>
+    <input id="inOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="ketik kode dari email">
+    <div class="baris"><button class="pil" id="tombolOtp">Masuk dengan kode</button></div>
+    <p class="kecil" id="ketAkun">Menghubungkan…</p>
   </section>
 
-  <section id="tab-antrean" class="sembunyi">
-    <div class="kartu"><h2>Antrean &amp; jadwal</h2><div id="daftarJob"><p class="kecil">Belum ada job.</p></div></div>
+  <section class="kartu sembunyi" id="kartuPassword">
+    <h2 style="margin-top:0">🔑 Atur password tablet</h2>
+    <p class="catatan" style="margin-top:0">Buat password sekali di sini, sesudah itu masuk di tablet cukup email + password, tanpa kode email lagi.</p>
+    <input id="inPasswordBaru" type="password" autocomplete="new-password" placeholder="password baru (min. 8 karakter)">
+    <div class="baris"><button class="utama" id="tombolSimpanPassword">Simpan password</button>
+    <button class="pil" id="tombolKeluar">Keluar</button></div>
+    <p class="kecil" id="ketPassword"></p>
   </section>
 
-  <section id="tab-akun" class="sembunyi">
-    <div class="kartu">
-      <h2>Masuk pemilik</h2>
-      <p class="kecil">Koneksi Supabase sudah terisi otomatis. Masuk hanya dengan email pemilik yang terdaftar; database menolak akun lain lewat Row Level Security. Kunci rahasia service-role tidak pernah masuk aplikasi ini.</p>
-      <label class="label" for="inEmail">Email pemilik</label>
-      <input id="inEmail" type="email" inputmode="email" autocomplete="email" placeholder="email pemilik">
-      <div class="baris">
-        <button id="tombolMagic">Kirim tautan / kode masuk</button>
-        <button id="tombolKeluar" class="sekunder sembunyi">Keluar</button>
-      </div>
-      <label class="label" for="inOtp">Kode dari email (bila email berisi kode)</label>
-      <input id="inOtp" inputmode="numeric" autocomplete="one-time-code" placeholder="kode 6 digit">
-      <button id="tombolOtp" class="sekunder">Masuk dengan kode</button>
-      <p class="kecil" id="ketAkun">Menghubungkan ke Supabase…</p>
+  <section class="kartu">
+    <div class="grid2">
+      <div class="stat"><b id="statViews">—</b><span>👁 Tayangan diketahui</span></div>
+      <div class="stat"><b>16</b><span>💬 Komentar diketahui</span></div>
+      <div class="stat"><b>165</b><span>Publish diketahui</span></div>
+      <div class="stat"><b id="statSubs">—</b><span>Subscriber / Pengikut</span></div>
     </div>
-    <div class="kartu">
-      <h2>Pasang di tablet</h2>
-      <p class="kecil">1. Buka halaman ini di Chrome tablet.<br>2. Ketuk menu titik tiga.<br>3. Ketuk <b>Instal aplikasi</b> atau <b>Tambahkan ke Layar Utama</b>.<br>4. Ikon Hasna muncul seperti aplikasi biasa, membuka layar penuh.</p>
-    </div>
+    <p class="catatan">Sinkron otomatis tiap ±15 menit dan saat Refresh ditekan — mendekati real-time, bukan per detik · TikTok (@muhsin_el_faqier): tayangan &amp; komentar belum tersedia dari konektor (tidak dihitung nol)</p>
+    <p class="catatan">📱 Di tablet: menu titik tiga Chrome → <b>Instal aplikasi</b>. Ikon Hasna muncul di layar utama dan membuka dashboard ini layar penuh.</p>
   </section>
+
+  <nav class="tab" id="tabNav">
+    <button data-tab="channel" class="aktif">📡 Channel &amp; Page</button>
+    <button data-tab="pustaka">🎬 Pustaka Video</button>
+    <button data-tab="buat">+ Buat Job (<span id="jmlAntreTab">1</span>)</button>
+    <button data-tab="upload">📤 Upload &amp; Olah</button>
+    <button data-tab="bank">💡 Bank Konten</button>
+    <button data-tab="caption">✨ AI Caption</button>
+    <button data-tab="audio">🎙 Audio &amp; Backsound</button>
+  </nav>
+
+  <div class="baris">
+    <span style="font-size:1.05rem">Tampilan daftar</span>
+    <button class="pil" id="tombolRefresh">↻ Refresh</button>
+    <span class="kecil" id="ketRefresh"></span>
+  </div>
+  <div class="baris">
+    <button class="pil" id="tampilVertikal">☰ Vertikal memanjang</button>
+    <button class="pil aktif" id="tampilKotak">▦ Kotak berjejer</button>
+  </div>
+
+  <section id="panel-channel">
+    <div id="daftarChannel"></div>
+    <section class="antre">
+      <h2>🎬 Video Mengantri <span class="badge" id="jmlAntre">2</span></h2>
+      <p class="kecil">Ketuk kartu atau tombol Putar untuk melihat lagi. Yang sudah tayang tidak masuk antrean.</p>
+      <div class="grid2" id="daftarJob"><p class="kecil">Masuk dulu untuk melihat antrean live.</p></div>
+    </section>
+  </section>
+  <section id="panel-pustaka" class="sembunyi"><div class="grid2" id="daftarPustaka"></div></section>
+  <section id="panel-buat" class="sembunyi"><div class="kartu">
+    <h2 style="margin-top:0">+ Buat Job</h2>
+    <label>Ide / judul</label><input id="jobJudul" placeholder="mis. Kenapa kulkas bisa dingin">
+    <label>Destinasi</label>
+    <select id="jobDestinasi"><option>YouTube NH_chanel</option><option>YouTube Hasna</option><option>Facebook NH Cari Info</option><option>TikTok @muhsin_el_faqier</option></select>
+    <label>Catatan</label><textarea id="jobCatatan" rows="3" placeholder="gaya, durasi, jam tayang…"></textarea>
+    <button class="utama" id="tombolSalinJob">Salin permintaan untuk Muse</button>
+    <p class="kecil" id="ketJob">Job baru dibuat Muse dari permintaan ini, lalu muncul di Video Mengantri untuk persetujuanmu. Tidak ada yang tayang tanpa persetujuan persis.</p>
+  </div></section>
+  <section id="panel-upload" class="sembunyi"><div class="kartu">
+    <h2 style="margin-top:0">📤 Upload &amp; Olah</h2>
+    <p class="catatan" style="margin-top:0">Pilih video dari tablet untuk pratinjau. Pengolahan hook, judul, CTA, caption, dan hashtag dikerjakan Muse; hasil tetap draft menunggu pemeriksaanmu.</p>
+    <input type="file" id="fileUpload" accept="video/*,image/*">
+    <div id="pratinjauUpload"></div>
+  </div></section>
+  <section id="panel-bank" class="sembunyi"><div class="grid2" id="daftarBank"></div></section>
+  <section id="panel-caption" class="sembunyi"><div class="kartu">
+    <h2 style="margin-top:0">✨ AI Caption</h2>
+    <div id="daftarCaption"><p class="kecil">Masuk dulu untuk melihat caption antrean.</p></div>
+  </div></section>
+  <section id="panel-audio" class="sembunyi"><div class="kartu">
+    <h2 style="margin-top:0">🎙 Audio &amp; Backsound</h2>
+    <p class="catatan" style="margin-top:0">Cerita diambil dari Bank Konten tanpa mengetik ulang. Narasi natural mengikuti emosi adegan, backsound jauh di bawah suara, subtitle karaoke Indonesia + Inggris kecil di zona bawah.</p>
+    <div id="daftarAudio"></div>
+  </div></section>
 </main>
-<nav>
-  <button data-tab="ringkasan" class="aktif">Ringkasan</button>
-  <button data-tab="antrean">Antrean</button>
-  <button data-tab="akun">Akun</button>
-</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 'use strict';
-const $ = (id) => document.getElementById(id);
-const fmt = (n) => (n === null || n === undefined) ? '—' : Number(n).toLocaleString('id-ID');
-let sb = null;         // klien Supabase bila terkonfigurasi
-let pengguna = null; let saluran=null; let keputusan={};
+const $=id=>document.getElementById(id);
+const fmt=n=>n==null?'—':Number(n).toLocaleString('id-ID');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const urlAman=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
 const SUPABASE_URL='https://uwvnugmvibkcclnnikwo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_JEUmwZ0NEq_GjWKlje2RNQ_cOJx7R8U';
-const esc=(v)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const urlAman=(v)=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
+let sb=null,pengguna=null,saluran=null,keputusan={},jobsTerakhir=[],kotak=true;
 
-// ---------- contoh mode demo (bukan data asli) ----------
-const DEMO={channels:[],jobs:[]};
-
-function gambarChannel(rows) {
-  $('daftarChannel').innerHTML = rows.map(c =>
-    `<p><span class="pill info">${esc(c.platform)}</span><b>${esc(c.nama)}</b><br>` +
-    `<span class="kecil">${fmt(c.views)} penayangan · ${fmt(c.subscribers)} pengikut</span></p>`).join('')
-    || '<p class="kecil">Belum ada data channel.</p>';
-  const total = rows.reduce((a, c) => a + (Number(c.views) || 0), 0);
-  $('statViews').textContent = fmt(total);
-  $('statViewsKet').textContent = pengguna ? 'Dari backend, diperbarui real-time' : 'Masuk untuk melihat data live';
+function kartuJob(j){
+  const label={pending_approval:['Menunggu persetujuan','tunggu'],queued:['Terjadwal','ok'],draft:['Draft',''],posted:['Sudah tayang','ok'],failed:['Gagal','tunggu']};
+  const [teks,kelas]=label[j.status]||[j.status,''];
+  const cover=urlAman(j.cover_url),video=urlAman(j.video_url);
+  const media=video?`<video controls playsinline preload="metadata" ${cover?`poster="${esc(cover)}"`:''} src="${esc(video)}"></video>`
+    :cover?`<img src="${esc(cover)}" alt="Cover ${esc(j.judul)}">`
+    :`<div style="aspect-ratio:9/12;border-radius:14px;background:#24160d;display:flex;align-items:center;justify-content:center;font-size:3rem">🎬</div>`;
+  const sudah=keputusan[j.id];
+  const tombol=j.status==='pending_approval'&&!sudah
+    ?`<div class="baris" style="margin-top:12px"><button class="utama" data-setuju="${esc(j.id)}">Setujui persis ini</button><button class="tolak" data-tolak="${esc(j.id)}">Tolak / revisi</button></div>`
+    :sudah?`<p class="kecil">Keputusan terkirim: ${sudah==='approved'?'disetujui':'ditolak / revisi'} — menunggu Muse memproses.</p>`:'';
+  return `<article class="job">${media}<h3>${esc(j.judul)}</h3>
+    <span class="tag ${kelas}">${esc(teks)}</span><span class="tag">${esc(j.destinasi)}</span><span class="tag">${esc(j.slot_wib||'')}</span>
+    <p class="kecil">${esc(j.caption||'')}</p>${tombol}</article>`;
 }
-
-function gambarJob(rows) {
-  const label = { pending_approval: ['Menunggu persetujuan', 'tunggu'], queued: ['Terjadwal', 'ok'], draft: ['Draft', 'info'], posted: ['Sudah tayang', 'ok'], failed: ['Gagal', 'tunggu'] };
-  $('statAntre').textContent = fmt(rows.filter(j => j.status === 'pending_approval').length);
-  $('daftarJob').innerHTML = rows.map(j => {
-    const [teks, kelas] = label[j.status] || [j.status, 'info'];
-    const sudah=keputusan[j.id]; const tombol = j.status === 'pending_approval' && !sudah
-      ? `<div class="baris" style="margin-top:10px"><button data-setuju="${esc(j.id)}">Setujui persis ini</button><button class="bahaya" data-tolak="${esc(j.id)}">Tolak / revisi</button></div>` : (sudah?`<p class="kecil">Keputusan terkirim: ${sudah==='approved'?'disetujui':'ditolak / revisi'} — menunggu Muse memproses.</p>`:'');
-    const cover=urlAman(j.cover_url), video=urlAman(j.video_url); const media=(cover?`<img src="${esc(cover)}" alt="Cover" style="width:100%;max-height:320px;object-fit:cover;border-radius:12px;margin:8px 0">`:'')+(video?`<p><a href="${esc(video)}" target="_blank" rel="noopener" style="color:var(--biru)">Buka / putar video</a></p>`:'');
-    return `<div class="kartu" style="background:var(--card2)"><span class="pill ${kelas}">${esc(teks)}</span><span class="pill">${esc(j.destinasi)}</span><span class="pill">${esc(j.slot_wib || '')}</span>${media}` +
-      `<p style="margin:8px 0 4px"><b>${esc(j.judul)}</b></p><p class="kecil" style="margin:0;white-space:pre-wrap">${esc(j.caption || '')}</p>${tombol}</div>`;
-  }).join('') || '<p class="kecil">Belum ada job.</p>';
-  document.querySelectorAll('[data-setuju]').forEach(b => b.onclick = () => putuskan(b.dataset.setuju, 'approved'));
-  document.querySelectorAll('[data-tolak]').forEach(b => b.onclick = () => putuskan(b.dataset.tolak, 'rejected'));
+function gambar(channels,jobs){
+  jobsTerakhir=jobs;
+  const views=channels.reduce((a,c)=>a+(Number(c.views)||0),0);
+  const subs=channels.reduce((a,c)=>a+(Number(c.subscribers)||0),0);
+  const antre=jobs.filter(j=>['pending_approval','queued'].includes(j.status));
+  const tunggu=jobs.filter(j=>j.status==='pending_approval').length;
+  $('statViews').textContent=pengguna?fmt(views):'—';
+  $('statSubs').textContent=pengguna?fmt(subs):'—';
+  $('jmlAntre').textContent=antre.length;$('jmlAntreTab').textContent=tunggu;
+  $('ringkasan').textContent=`4 destinasi · 165 publish diketahui · ${pengguna?fmt(views):'—'} tayangan diketahui · 16 komentar diketahui · ${pengguna?fmt(subs):'—'} subscriber/pengikut · ${antre.length} antre · ${tunggu} menunggu persetujuan`;
+  const terbaru=channels.map(c=>c.updated_at).filter(Boolean).sort().pop();
+  if(terbaru)$('waktuSinkron').textContent=new Date(terbaru).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';
+  $('daftarChannel').innerHTML=channels.map(c=>`<div class="channel"><div><b>${esc(c.nama)}</b><div class="kecil">${esc(c.platform)}</div></div><div style="text-align:right"><b>${fmt(c.views)}</b><div class="kecil">tayangan · ${fmt(c.subscribers)} pengikut</div></div></div>`).join('');
+  const kelasGrid=kotak?'grid2':'';
+  $('daftarJob').className=kelasGrid;$('daftarPustaka').className=kelasGrid;$('daftarBank').className=kelasGrid;
+  $('daftarJob').innerHTML=antre.map(kartuJob).join('')||'<p class="kecil">Belum ada video mengantri.</p>';
+  $('daftarPustaka').innerHTML=jobs.map(kartuJob).join('')||'<p class="kecil">Pustaka kosong.</p>';
+  $('daftarBank').innerHTML=jobs.filter(j=>j.status==='draft').map(kartuJob).join('')||'<p class="kecil">Belum ada draft di Bank Konten.</p>';
+  $('daftarCaption').innerHTML=jobs.map(j=>`<p><b>${esc(j.judul)}</b></p><p class="kecil">${esc(j.caption||'')}</p><button class="pil" data-salin="${esc(j.id)}">Salin caption</button><hr style="border-color:var(--garis)">`).join('');
+  $('daftarAudio').innerHTML=jobs.map(j=>`<p>🎙 <b>${esc(j.judul)}</b><br><span class="kecil">${esc(j.destinasi)} · ${esc(j.slot_wib||'')}</span></p>`).join('');
+  document.querySelectorAll('[data-salin]').forEach(b=>b.onclick=async()=>{const j=jobsTerakhir.find(x=>x.id===b.dataset.salin);await navigator.clipboard.writeText(j?.caption||'');b.textContent='Caption tersalin ✓';});
+  document.querySelectorAll('[data-setuju]').forEach(b=>b.onclick=()=>putuskan(b.dataset.setuju,'approved'));
+  document.querySelectorAll('[data-tolak]').forEach(b=>b.onclick=()=>putuskan(b.dataset.tolak,'rejected'));
 }
-
-async function putuskan(jobId, keputusan) {
-  if (!sb || !pengguna) { alert('Masuk dengan email pemilik dulu.'); return; }
-  const { error } = await sb.from('approvals').insert({ job_id: jobId, decision: keputusan });
-  if (error) { alert('Gagal mengirim keputusan: ' + error.message); return; }
-  alert(keputusan === 'approved' ? 'Persetujuan terkirim. Muse akan menjadwalkan persis seperti yang disetujui.' : 'Penolakan terkirim. Muse akan merevisi dulu.');
+async function putuskan(jobId,keputusanBaru){
+  if(!sb||!pengguna){alert('Masuk dulu.');return;}
+  const {error}=await sb.from('approvals').insert({job_id:jobId,decision:keputusanBaru});
+  if(error){alert('Gagal: '+error.message);return;}
+  alert(keputusanBaru==='approved'?'Persetujuan terkirim. Muse menjadwalkan persis yang disetujui.':'Penolakan terkirim. Muse merevisi dulu.');
   muatData();
 }
-
-async function muatData() {
-  if (!sb || !pengguna) { gambarChannel([]); gambarJob([]); return; }
-  const [ch, jb, ap] = await Promise.all([
+async function muatData(){
+  if(!sb||!pengguna){gambar([],[]);return;}
+  const [ch,jb,ap]=await Promise.all([
     sb.from('channel_stats').select('*').order('nama'),
     sb.from('jobs').select('*').order('updated_at',{ascending:false}),
-    sb.from('approvals').select('job_id,decision,created_at').order('created_at',{ascending:false})
-  ]);
-  keputusan={}; (ap.data||[]).forEach(a=>{if(!keputusan[a.job_id])keputusan[a.job_id]=a.decision});
-  if (ch.error || jb.error) {
-    $('ketAkun').textContent = 'Data belum bisa dibaca: ' + ((ch.error || jb.error).message) + ' — pastikan email yang masuk adalah email pemilik.';
-    return;
-  }
-  gambarChannel(ch.data || []); gambarJob(jb.data || []);
-  $('waktuSinkron').textContent = 'sinkron ' + new Date().toLocaleTimeString('id-ID') + ' WIB';
+    sb.from('approvals').select('job_id,decision,created_at').order('created_at',{ascending:false})]);
+  keputusan={};(ap.data||[]).forEach(a=>{if(!keputusan[a.job_id])keputusan[a.job_id]=a.decision});
+  if(ch.error||jb.error){$('ketAkun').textContent='Data belum bisa dibaca: '+((ch.error||jb.error).message)+' — pastikan email pemilik.';return;}
+  gambar(ch.data||[],jb.data||[]);
 }
-
-function dengarkanRealtime() {
-  if (!sb || !pengguna || saluran) return;
+function dengarkanRealtime(){
+  if(!sb||!pengguna||saluran)return;
   saluran=sb.channel('nh-konten-live')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, muatData)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'channel_stats' }, muatData)
-    .subscribe((s) => { if (s === 'SUBSCRIBED') $('statusKoneksi').textContent = 'Terhubung real-time'; });
+    .on('postgres_changes',{event:'*',schema:'public',table:'jobs'},muatData)
+    .on('postgres_changes',{event:'*',schema:'public',table:'channel_stats'},muatData)
+    .subscribe();
 }
-
-async function hubungkan() { const url=SUPABASE_URL, anon=SUPABASE_PUBLISHABLE_KEY;
-  if (!window.supabase) { $('ketAkun').textContent = 'Pustaka Supabase belum termuat (butuh internet saat pertama dibuka).'; return; }
-  sb = window.supabase.createClient(url, anon);
-  const { data } = await sb.auth.getSession();
-  pengguna = data.session ? data.session.user : null;
-  $('tombolKeluar').classList.toggle('sembunyi', !pengguna);
-  $('statusKoneksi').textContent = pengguna ? 'Masuk sebagai ' + pengguna.email : 'Backend terhubung, belum masuk';
-  $('ketAkun').textContent = pengguna
-    ? 'Sudah masuk. Antrean dan statistik live, berubah sendiri saat Muse menulis data baru.'
-    : 'Koneksi siap. Isi email pemilik lalu kirim tautan / kode masuk.';
-  sb.auth.onAuthStateChange(async (_e,session)=>{pengguna=session?session.user:null;$('tombolKeluar').classList.toggle('sembunyi',!pengguna);$('statusKoneksi').textContent=pengguna?'Masuk sebagai '+pengguna.email:'Belum masuk';if(pengguna){await muatData();dengarkanRealtime();}else{gambarChannel([]);gambarJob([]);}});
-  await muatData(); dengarkanRealtime();
+function tampilAkun(){
+  $('kartuLogin').classList.toggle('sembunyi',!!pengguna);
+  $('kartuPassword').classList.toggle('sembunyi',!pengguna);
+  $('ketAkun').textContent=pengguna?'Sudah masuk sebagai '+pengguna.email:'Koneksi siap. Masuk dengan password atau kode email.';
 }
-
-$('tombolMagic').onclick=async()=>{const email=$('inEmail').value.trim();if(!email){alert('Isi email pemilik dulu.');return;}localStorage.setItem('nh_owner_email',email);$('tombolMagic').disabled=true;const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});$('tombolMagic').disabled=false;$('ketAkun').textContent=error?('Gagal mengirim: '+error.message):'Email masuk terkirim. Buka tautannya, atau masukkan kode dari email di bawah.';};
-$('tombolOtp').onclick=async()=>{const email=$('inEmail').value.trim(),token=$('inOtp').value.trim();if(!email||!token){alert('Isi email dan kode dulu.');return;}const {error}=await sb.auth.verifyOtp({email,token,type:'email'});$('ketAkun').textContent=error?('Kode belum diterima: '+error.message):'Berhasil masuk.';if(!error)location.reload();};
-$('tombolKeluar').onclick = async () => { if (sb) await sb.auth.signOut(); location.reload(); };
-$('tombolRefresh').onclick = async () => {
-  if (!sb || !pengguna) { alert('Masuk dengan email pemilik dulu.'); return; }
-  $('tombolRefresh').disabled = true; $('ketRefresh').textContent = 'Permintaan refresh terkirim ke Muse…';
-  const { error } = await sb.from('refresh_requests').insert({});
-  $('tombolRefresh').disabled = false;
-  $('ketRefresh').textContent = error ? ('Gagal: ' + error.message)
-    : 'Permintaan terkirim. Muse menarik angka terbaru lalu halaman ini memperbarui sendiri.';
+async function hubungkan(){
+  if(!window.supabase){$('ketAkun').textContent='Pustaka belum termuat, butuh internet saat pertama dibuka.';return;}
+  sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  const {data}=await sb.auth.getSession();
+  pengguna=data.session?data.session.user:null;
+  tampilAkun();
+  sb.auth.onAuthStateChange(async(_e,session)=>{pengguna=session?session.user:null;tampilAkun();await muatData();dengarkanRealtime();});
+  await muatData();dengarkanRealtime();
+}
+$('tombolPassword').onclick=async()=>{
+  const email=$('inEmail').value.trim(),password=$('inPassword').value;
+  if(!email||!password){alert('Isi email dan password dulu.');return;}
+  $('tombolPassword').disabled=true;
+  const {error}=await sb.auth.signInWithPassword({email,password});
+  $('tombolPassword').disabled=false;
+  $('ketAkun').textContent=error?('Password belum diterima: '+error.message+' — bila belum pernah membuat password, kirim kode ke email dulu, masuk, lalu atur password.'):'Berhasil masuk.';
 };
-
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('aktif', x === b));
-  ['ringkasan', 'antrean', 'akun'].forEach(t => $('tab-' + t).classList.toggle('sembunyi', t !== b.dataset.tab));
+$('tombolKode').onclick=async()=>{
+  const email=$('inEmail').value.trim();if(!email){alert('Isi email pemilik dulu.');return;}
+  $('tombolKode').disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+  $('tombolKode').disabled=false;
+  $('ketAkun').textContent=error?('Gagal mengirim kode: '+error.message):'Email terkirim. Ketik kode dari email di kotak kode, lalu ketuk Masuk dengan kode.';
+};
+$('tombolOtp').onclick=async()=>{
+  const email=$('inEmail').value.trim(),token=$('inOtp').value.trim();
+  if(!email||!token){alert('Isi email dan kode dulu.');return;}
+  const {error}=await sb.auth.verifyOtp({email,token,type:'email'});
+  $('ketAkun').textContent=error?('Kode belum diterima: '+error.message):'Berhasil masuk. Sekarang atur password tablet di bawah.';
+};
+$('tombolSimpanPassword').onclick=async()=>{
+  const password=$('inPasswordBaru').value;
+  if(password.length<8){alert('Password minimal 8 karakter.');return;}
+  const {error}=await sb.auth.updateUser({password});
+  $('ketPassword').textContent=error?('Gagal menyimpan: '+error.message):'Password tersimpan ✓ Berikutnya masuk cukup email + password.';
+  if(!error)$('inPasswordBaru').value='';
+};
+$('tombolKeluar').onclick=async()=>{await sb.auth.signOut();location.reload();};
+$('tombolRefresh').onclick=async()=>{
+  if(!sb||!pengguna){alert('Masuk dulu.');return;}
+  $('tombolRefresh').disabled=true;$('ketRefresh').textContent='Meminta Muse menarik angka terbaru…';
+  const {error}=await sb.from('refresh_requests').insert({});
+  $('tombolRefresh').disabled=false;
+  $('ketRefresh').textContent=error?('Gagal: '+error.message):'Permintaan terkirim, halaman memperbarui sendiri saat data masuk.';
+  muatData();
+};
+document.querySelectorAll('#tabNav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabNav button').forEach(x=>x.classList.toggle('aktif',x===b));
+  ['channel','pustaka','buat','upload','bank','caption','audio'].forEach(t=>$('panel-'+t).classList.toggle('sembunyi',t!==b.dataset.tab));
 });
-
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-const emailTersimpan=localStorage.getItem('nh_owner_email'); if(emailTersimpan)$('inEmail').value=emailTersimpan;
+$('tampilKotak').onclick=()=>{kotak=true;$('tampilKotak').classList.add('aktif');$('tampilVertikal').classList.remove('aktif');muatData();};
+$('tampilVertikal').onclick=()=>{kotak=false;$('tampilVertikal').classList.add('aktif');$('tampilKotak').classList.remove('aktif');muatData();};
+$('tombolSalinJob').onclick=async()=>{
+  const teks=`Buat job Manajemen Konten: ${$('jobJudul').value}\nDestinasi: ${$('jobDestinasi').value}\nCatatan: ${$('jobCatatan').value}`;
+  await navigator.clipboard.writeText(teks);$('ketJob').textContent='Permintaan tersalin ✓ Tempel ke chat Muse.';
+};
+$('fileUpload').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const url=URL.createObjectURL(f);
+  $('pratinjauUpload').innerHTML=f.type.startsWith('video')
+    ?`<video controls playsinline style="width:100%;border-radius:16px" src="${url}"></video><p class="kecil">${esc(f.name)} — kirim file ini ke Muse untuk diolah.</p>`
+    :`<img style="width:100%;border-radius:16px" src="${url}" alt="Pratinjau"><p class="kecil">${esc(f.name)} — kirim file ini ke Muse untuk diolah.</p>`;
+};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hubungkan();
 </script>
 </body>

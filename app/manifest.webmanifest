@@ -1,18 +1,18 @@
 {
-  "name": "Manajemen Konten NH",
-  "short_name": "NH Konten",
-  "description": "Dashboard real-time Manajemen Konten NH: antrean, jadwal, statistik, persetujuan.",
+  "name": "Manajemen Konten",
+  "short_name": "Manajemen Konten",
+  "description": "Manajemen Konten NH real-time: channel, antrean, jadwal, statistik, persetujuan.",
   "lang": "id",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0b1f18",
-  "theme_color": "#0b1f18",
+  "background_color": "#1d120b",
+  "theme_color": "#1d120b",
   "icons": [
     {
       "src": "icon.svg",
-      "sizes": "any",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
