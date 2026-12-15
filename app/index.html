@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Manajemen Konten NH — Real-Time</title>
+<meta name="description" content="Dashboard real-time Manajemen Konten NH: antrean, jadwal, statistik, persetujuan.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b1f18">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#0b1f18;--card:#122b21;--card2:#173628;--emas:#f2c94c;--teks:#f4f7f5;--redup:#b9cdc2;--garis:#26503d;--hijau:#3ddc84;--merah:#ff7a6b;--biru:#6bc5ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--teks);padding-bottom:84px}
+header{position:sticky;top:0;background:rgba(11,31,24,.96);border-bottom:1px solid var(--garis);padding:14px 16px;z-index:5}
+header h1{margin:0;font-size:1.25rem;color:var(--emas)}header p{margin:2px 0 0;color:var(--redup);font-size:.85rem}
+main{max-width:900px;margin:0 auto;padding:16px}
+.kartu{background:var(--card);border:1px solid var(--garis);border-radius:16px;padding:16px;margin:0 0 14px}
+.kartu h2{margin:0 0 10px;font-size:1.05rem;color:var(--emas)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.stat{font-size:1.6rem;font-weight:700}.label{color:var(--redup);font-size:.85rem}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.78rem;border:1px solid var(--garis);margin-right:6px}
+.pill.ok{color:var(--hijau)}.pill.tunggu{color:var(--emas)}.pill.info{color:var(--biru)}
+button{background:var(--emas);color:#1a1405;border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:1rem;cursor:pointer}
+button.sekunder{background:var(--card2);color:var(--teks);border:1px solid var(--garis)}
+button.bahaya{background:transparent;color:var(--merah);border:1px solid var(--merah)}
+button:disabled{opacity:.5}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--garis);background:#0e261c;color:var(--teks);margin:6px 0 12px;font-size:1rem}
+.baris{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kecil{font-size:.85rem;color:var(--redup)} .sembunyi{display:none}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0e261c;border-top:1px solid var(--garis);display:flex;z-index:5}
+nav button{flex:1;background:none;color:var(--redup);border-radius:0;padding:14px 4px;font-size:.9rem}
+nav button.aktif{color:var(--emas)}
+#statusKoneksi{font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>Manajemen Konten NH</h1>
+  <p><span id="statusKoneksi">Mode demo</span> · <span id="waktuSinkron">belum sinkron</span></p>
+</header>
+<main>
+  <section id="tab-ringkasan">
+    <div class="grid">
+      <div class="kartu"><div class="label">Total penayangan (semua channel)</div><div class="stat" id="statViews">—</div><div class="kecil" id="statViewsKet">Menunggu data backend</div></div>
+      <div class="kartu"><div class="label">Antrean menunggu persetujuan</div><div class="stat" id="statAntre">—</div><div class="kecil">Tidak ada yang tayang tanpa persetujuanmu</div></div>
+    </div>
+    <div class="kartu">
+      <h2>Statistik channel</h2>
+      <div id="daftarChannel"><p class="kecil">Belum ada data. Hubungkan backend di tab Akun, atau lihat contoh mode demo.</p></div>
+      <div class="baris" style="margin-top:12px">
+        <button id="tombolRefresh">Refresh statistik</button>
+        <span class="kecil" id="ketRefresh">Refresh meminta Muse menarik angka terbaru YouTube/Facebook lalu menulisnya ke backend; halaman ini memperbarui sendiri saat data masuk.</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-antrean" class="sembunyi">
+    <div class="kartu"><h2>Antrean &amp; jadwal</h2><div id="daftarJob"><p class="kecil">Belum ada job.</p></div></div>
+  </section>
+
+  <section id="tab-akun" class="sembunyi">
+    <div class="kartu">
+      <h2>Koneksi backend (Supabase)</h2>
+      <p class="kecil">Isi sekali. Alamat dan kunci publik (anon/publishable) disimpan hanya di tablet ini. Kunci publik aman dipasang di aplikasi <b>hanya</b> karena database dikunci Row Level Security: tanpa login Google milikmu, tidak ada data yang bisa dibaca atau diubah. Kunci rahasia (service role) tidak pernah masuk ke sini.</p>
+      <label class="label" for="inUrl">Alamat proyek Supabase</label>
+      <input id="inUrl" placeholder="https://xxxx.supabase.co" autocomplete="off">
+      <label class="label" for="inAnon">Kunci publik (anon / publishable)</label>
+      <input id="inAnon" placeholder="kunci publik dari dashboard Supabase" autocomplete="off">
+      <div class="baris">
+        <button id="tombolSimpan">Simpan &amp; hubungkan</button>
+        <button id="tombolLogin" class="sekunder">Masuk dengan Google</button>
+        <button id="tombolKeluar" class="sekunder sembunyi">Keluar</button>
+      </div>
+      <p class="kecil" id="ketAkun">Belum terhubung. Mode demo menampilkan contoh tampilan saja, bukan data aslimu.</p>
+    </div>
+    <div class="kartu">
+      <h2>Pasang di tablet</h2>
+      <p class="kecil">1. Buka halaman ini di Chrome tablet.<br>2. Ketuk menu titik tiga.<br>3. Ketuk <b>Instal aplikasi</b> atau <b>Tambahkan ke Layar Utama</b>.<br>4. Ikon Hasna muncul seperti aplikasi biasa, membuka layar penuh.</p>
+    </div>
+  </section>
+</main>
+<nav>
+  <button data-tab="ringkasan" class="aktif">Ringkasan</button>
+  <button data-tab="antrean">Antrean</button>
+  <button data-tab="akun">Akun</button>
+</nav>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => (n === null || n === undefined) ? '—' : Number(n).toLocaleString('id-ID');
+let sb = null;         // klien Supabase bila terkonfigurasi
+let pengguna = null;   // sesi login
+
+// ---------- contoh mode demo (bukan data asli) ----------
+const DEMO = {
+  channels: [
+    { nama: 'Channel contoh', platform: 'Contoh', views: 0, subscribers: 0 }
+  ],
+  jobs: [
+    { id: 'demo-1', judul: 'Contoh antrean', destinasi: 'Contoh', status: 'pending_approval', slot_wib: '—', caption: 'Data asli muncul setelah backend Supabase terhubung dan kamu masuk.' }
+  ]
+};
+
+function gambarChannel(rows) {
+  $('daftarChannel').innerHTML = rows.map(c =>
+    `<p><span class="pill info">${c.platform}</span><b>${c.nama}</b><br>` +
+    `<span class="kecil">${fmt(c.views)} penayangan · ${fmt(c.subscribers)} pengikut</span></p>`).join('')
+    || '<p class="kecil">Belum ada data channel.</p>';
+  const total = rows.reduce((a, c) => a + (Number(c.views) || 0), 0);
+  $('statViews').textContent = fmt(total);
+  $('statViewsKet').textContent = sb ? 'Dari backend, diperbarui real-time' : 'Contoh mode demo';
+}
+
+function gambarJob(rows) {
+  const label = { pending_approval: ['Menunggu persetujuan', 'tunggu'], queued: ['Terjadwal', 'ok'], draft: ['Draft', 'info'], posted: ['Sudah tayang', 'ok'], failed: ['Gagal', 'tunggu'] };
+  $('statAntre').textContent = fmt(rows.filter(j => j.status === 'pending_approval').length);
+  $('daftarJob').innerHTML = rows.map(j => {
+    const [teks, kelas] = label[j.status] || [j.status, 'info'];
+    const tombol = j.status === 'pending_approval'
+      ? `<div class="baris" style="margin-top:10px"><button data-setuju="${j.id}">Setujui persis ini</button><button class="bahaya" data-tolak="${j.id}">Tolak / revisi</button></div>` : '';
+    return `<div class="kartu" style="background:var(--card2)"><span class="pill ${kelas}">${teks}</span><span class="pill">${j.destinasi}</span><span class="pill">${j.slot_wib || ''}</span>` +
+      `<p style="margin:8px 0 4px"><b>${j.judul}</b></p><p class="kecil" style="margin:0">${j.caption || ''}</p>${tombol}</div>`;
+  }).join('') || '<p class="kecil">Belum ada job.</p>';
+  document.querySelectorAll('[data-setuju]').forEach(b => b.onclick = () => putuskan(b.dataset.setuju, 'approved'));
+  document.querySelectorAll('[data-tolak]').forEach(b => b.onclick = () => putuskan(b.dataset.tolak, 'rejected'));
+}
+
+async function putuskan(jobId, keputusan) {
+  if (!sb || !pengguna) { alert('Mode demo: keputusan tidak dikirim. Hubungkan backend dan masuk dulu.'); return; }
+  const { error } = await sb.from('approvals').insert({ job_id: jobId, decision: keputusan });
+  if (error) { alert('Gagal mengirim keputusan: ' + error.message); return; }
+  alert(keputusan === 'approved' ? 'Persetujuan terkirim. Muse akan menjadwalkan persis seperti yang disetujui.' : 'Penolakan terkirim. Muse akan merevisi dulu.');
+  muatData();
+}
+
+async function muatData() {
+  if (!sb) { gambarChannel(DEMO.channels); gambarJob(DEMO.jobs); return; }
+  const [ch, jb] = await Promise.all([
+    sb.from('channel_stats').select('*').order('nama'),
+    sb.from('jobs').select('*').order('slot_wib')
+  ]);
+  if (ch.error || jb.error) {
+    $('ketAkun').textContent = 'Backend terhubung tapi data belum bisa dibaca: ' + ((ch.error || jb.error).message) + ' — periksa login dan kebijakan RLS.';
+    return;
+  }
+  gambarChannel(ch.data || []); gambarJob(jb.data || []);
+  $('waktuSinkron').textContent = 'sinkron ' + new Date().toLocaleTimeString('id-ID') + ' WIB';
+}
+
+function dengarkanRealtime() {
+  if (!sb) return;
+  sb.channel('nh-konten-live')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'jobs' }, muatData)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'channel_stats' }, muatData)
+    .subscribe((s) => { if (s === 'SUBSCRIBED') $('statusKoneksi').textContent = 'Terhubung real-time'; });
+}
+
+async function hubungkan(url, anon) {
+  if (!window.supabase) { $('ketAkun').textContent = 'Pustaka Supabase belum termuat (butuh internet saat pertama dibuka).'; return; }
+  sb = window.supabase.createClient(url, anon);
+  const { data } = await sb.auth.getSession();
+  pengguna = data.session ? data.session.user : null;
+  $('tombolKeluar').classList.toggle('sembunyi', !pengguna);
+  $('statusKoneksi').textContent = pengguna ? 'Masuk sebagai ' + pengguna.email : 'Backend terhubung, belum masuk';
+  $('ketAkun').textContent = pengguna
+    ? 'Sudah masuk. Data di bawah ini live dari backend dan berubah sendiri saat Muse menulis data baru.'
+    : 'Backend terhubung. Ketuk "Masuk dengan Google" — hanya akun pemilik yang diizinkan database.';
+  await muatData(); dengarkanRealtime();
+}
+
+$('tombolSimpan').onclick = () => {
+  const url = $('inUrl').value.trim(), anon = $('inAnon').value.trim();
+  if (!url || !anon) { alert('Isi alamat proyek dan kunci publik dulu.'); return; }
+  localStorage.setItem('nh_sb_url', url); localStorage.setItem('nh_sb_anon', anon);
+  hubungkan(url, anon);
+};
+$('tombolLogin').onclick = async () => {
+  if (!sb) { alert('Simpan & hubungkan backend dulu.'); return; }
+  await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href.split('#')[0] } });
+};
+$('tombolKeluar').onclick = async () => { if (sb) await sb.auth.signOut(); location.reload(); };
+$('tombolRefresh').onclick = async () => {
+  if (!sb || !pengguna) { alert('Mode demo / belum masuk: Refresh asli butuh backend dan login.'); return; }
+  $('tombolRefresh').disabled = true; $('ketRefresh').textContent = 'Permintaan refresh terkirim ke Muse…';
+  const { error } = await sb.from('refresh_requests').insert({});
+  $('tombolRefresh').disabled = false;
+  $('ketRefresh').textContent = error ? ('Gagal: ' + error.message)
+    : 'Permintaan terkirim. Muse menarik angka terbaru lalu halaman ini memperbarui sendiri.';
+};
+
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('aktif', x === b));
+  ['ringkasan', 'antrean', 'akun'].forEach(t => $('tab-' + t).classList.toggle('sembunyi', t !== b.dataset.tab));
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+const urlTersimpan = localStorage.getItem('nh_sb_url'), anonTersimpan = localStorage.getItem('nh_sb_anon');
+if (urlTersimpan && anonTersimpan) { $('inUrl').value = urlTersimpan; $('inAnon').value = anonTersimpan; hubungkan(urlTersimpan, anonTersimpan); }
+else muatData();
+</script>
+</body>
+</html>
