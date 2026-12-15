@@ -1,7 +1,7 @@
 // Service worker Manajemen Konten NH PWA
 // Cache hanya kulit aplikasi (HTML/manifest/ikon). Data live TIDAK dicache:
 // antrean, statistik, dan persetujuan selalu diambil dari backend.
-const CACHE = 'nh-konten-shell-v3';
+const CACHE = 'nh-konten-shell-v4';
 const SHELL = ['./index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (e) => {
