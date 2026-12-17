@@ -53,7 +53,7 @@ label{color:var(--redup);font-weight:700}
 </head>
 <body>
 <main>
-  <p class="ringkasan" id="ringkasan">4 destinasi · 165 publish diketahui · — tayangan diketahui · 16 komentar diketahui · — subscriber/pengikut · — antre · — menunggu persetujuan</p>
+  <p class="ringkasan" id="ringkasan">5 destinasi · 165 publish diketahui · — tayangan diketahui · 16 komentar diketahui · — subscriber/pengikut · — antre · — menunggu persetujuan</p>
   <p class="sinkron">Statistik terakhir disinkronkan: <span id="waktuSinkron">memuat…</span></p>
 
   <section class="kartu" id="kartuLogin">
@@ -87,7 +87,7 @@ label{color:var(--redup);font-weight:700}
       <div class="stat"><b>165</b><span>Publish diketahui</span></div>
       <div class="stat"><b id="statSubs">—</b><span>Subscriber / Pengikut</span></div>
     </div>
-    <p class="catatan">Sinkron otomatis tiap ±15 menit dan saat Refresh ditekan — mendekati real-time, bukan per detik · TikTok (@muhsin_el_faqier): tayangan &amp; komentar belum tersedia dari konektor (tidak dihitung nol)</p>
+    <p class="catatan">Sinkron otomatis tiap ±15 menit dan saat Refresh ditekan — mendekati real-time, bukan per detik · TikTok (@muhsin_el_faqier) &amp; Facebook pribadi Muhsin El Faqier: tayangan/pengikut belum tersedia dari konektor (angka 0 di kartu bukan nol sebenarnya)</p>
     <p class="catatan">📱 Di tablet: menu titik tiga Chrome → <b>Instal aplikasi</b>. Ikon Hasna muncul di layar utama dan membuka dashboard ini layar penuh.</p>
   </section>
 
@@ -124,7 +124,7 @@ label{color:var(--redup);font-weight:700}
     <h2 style="margin-top:0">+ Buat Job</h2>
     <label>Ide / judul</label><input id="jobJudul" placeholder="mis. Kenapa kulkas bisa dingin">
     <label>Destinasi</label>
-    <select id="jobDestinasi"><option>YouTube NH_chanel</option><option>YouTube Hasna</option><option>Facebook NH Cari Info</option><option>TikTok @muhsin_el_faqier</option></select>
+    <select id="jobDestinasi"><option>YouTube NH_chanel</option><option>YouTube Hasna</option><option>Facebook NH Cari Info</option><option>TikTok @muhsin_el_faqier</option><option>Facebook Muhsin El Faqier (pribadi)</option></select>
     <label>Catatan</label><textarea id="jobCatatan" rows="3" placeholder="gaya, durasi, jam tayang…"></textarea>
     <button class="utama" id="tombolSalinJob">Salin permintaan untuk Muse</button>
     <p class="kecil" id="ketJob">Job baru dibuat Muse dari permintaan ini, lalu muncul di Video Mengantri untuk persetujuanmu. Tidak ada yang tayang tanpa persetujuan persis.</p>
@@ -182,7 +182,7 @@ function gambar(channels,jobs){
   $('statViews').textContent=pengguna?fmt(views):'—';
   $('statSubs').textContent=pengguna?fmt(subs):'—';
   $('jmlAntre').textContent=antre.length;$('jmlAntreTab').textContent=tunggu;
-  $('ringkasan').textContent=`4 destinasi · 165 publish diketahui · ${pengguna?fmt(views):'—'} tayangan diketahui · 16 komentar diketahui · ${pengguna?fmt(subs):'—'} subscriber/pengikut · ${antre.length} antre · ${tunggu} menunggu persetujuan`;
+  $('ringkasan').textContent=`${channels.length} destinasi · 165 publish diketahui · ${pengguna?fmt(views):'—'} tayangan diketahui · 16 komentar diketahui · ${pengguna?fmt(subs):'—'} subscriber/pengikut · ${antre.length} antre · ${tunggu} menunggu persetujuan`;
   const terbaru=channels.map(c=>c.updated_at).filter(Boolean).sort().pop();
   if(terbaru)$('waktuSinkron').textContent=new Date(terbaru).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';
   $('daftarChannel').innerHTML=channels.map(c=>`<div class="channel"><div><b>${esc(c.nama)}</b><div class="kecil">${esc(c.platform)}</div></div><div style="text-align:right"><b>${fmt(c.views)}</b><div class="kecil">tayangan · ${fmt(c.subscribers)} pengikut</div></div></div>`).join('');
