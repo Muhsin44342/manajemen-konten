@@ -103,28 +103,59 @@ document.getElementById("formIdea").addEventListener("submit",e=>{
   document.getElementById("ideaMsg").textContent=dup?"Ide ini sudah ada (anti-dobel).":"Ide tersimpan.";
   if(!dup){ state.ideas.unshift({ide,niche:f.get("niche")}); e.target.reset(); render(); }
 });
+function normalisasiTautan(raw){
+  /* Terima tempelan apa adanya: teks share berisi judul+tautan, tanpa https://,
+     youtu.be / youtube.com/shorts / watch / live / m.youtube — semua dibaca. */
+  let s=String(raw||"").trim();
+  const m=s.match(/(https?:\/\/[^\s]+|(?:www\.|m\.|music\.)?(?:youtube\.com|youtu\.be|facebook\.com|fb\.watch|tiktok\.com)\/[^\s]*)/i);
+  if(m) s=m[1].replace(/[)\].,]+$/,"");
+  if(s && !/^https?:\/\//i.test(s)) s="https://"+s;
+  let u=null; try{ u=new URL(s); }catch(e){}
+  if(!u||!/^https?:$/.test(u.protocol)||!u.hostname.includes(".")) return null;
+  return u;
+}
+function youtubeId(u){
+  const host=u.hostname.replace(/^(www\.|m\.|music\.)/,"");
+  if(host==="youtu.be") return (u.pathname.split("/")[1]||"").slice(0,20)||null;
+  if(host.endsWith("youtube.com")){
+    if(u.pathname==="/watch") return u.searchParams.get("v");
+    const m=u.pathname.match(/^\/(shorts|live|embed|v)\/([\w-]{6,})/);
+    if(m) return m[2];
+  }
+  return null;
+}
 document.getElementById("btnClip").addEventListener("click",()=>{
-  const url=document.getElementById("clipUrl").value.trim();
   const len=Math.min(90,Math.max(15,+document.getElementById("clipLen").value||35));
   const maks=Math.min(12,Math.max(1,+document.getElementById("clipMax").value||6));
   const box=document.getElementById("clipResult");
-  let parsed; try{ parsed=new URL(url); }catch(e){ parsed=null; }
-  if(!parsed||!/^https?:$/.test(parsed.protocol)){
-    box.innerHTML=`<p class="note"><b>Tautan belum valid.</b> Tempel tautan video publik milik sendiri, mis. https://youtu.be/…</p>`; return;
+  const parsed=normalisasiTautan(document.getElementById("clipUrl").value);
+  if(!parsed){
+    box.innerHTML=`<p class="note"><b>Tautan belum terbaca.</b> Tempel tautan video publik milik sendiri, mis. youtu.be/… atau youtube.com/shorts/… (boleh tanpa https://, boleh teks share utuh).</p>`; return;
   }
   const host=parsed.hostname.replace(/^www\.|^m\./,"");
   const platform=/youtube|youtu\.be/.test(host)?"YouTube":/facebook|fb\.watch/.test(host)?"Facebook":/tiktok/.test(host)?"TikTok":host;
+  const vid=platform==="YouTube"?youtubeId(parsed):null;
+  if(platform==="YouTube"&&!vid){
+    box.innerHTML=`<p class="note"><b>Tautan YouTube belum lengkap</b> — tidak ada ID videonya. Buka videonya, ketuk Bagikan → Salin tautan, lalu tempel di sini.</p>`; return;
+  }
+  const url=vid?`https://youtu.be/${vid}`:parsed.href;
+  document.getElementById("clipUrl").value=url;
   const perintah=`Clipper dari tautan ini, video milik sendiri: ${url}\nTarget ±${len} detik/klip, maksimal ${maks} klip vertikal. Potong di jeda sunyi, kirim klip + kontak QC, jangan posting/jadwal sebelum aku setujui persis.`;
   state.jobs.push({id:Date.now(),judul:`Clipper ${platform} — ${url.slice(0,48)}`,channel:"NH_chanel",
     tanggal:new Date().toISOString().slice(0,10),jam:"19:30",jenis:"Cerita",status:"Render",link:url});
   render();
-  box.innerHTML=`<p><b>Siap diproses dari tautan ${esc(platform)}.</b> Salin teks ini lalu kirim ke Muse (WhatsApp/chat) — mesin yang mengunduh & memotong, kamu tidak unggah file apa pun:</p>
-    <textarea id="clipCmd" rows="4" readonly style="width:100%">${esc(perintah)}</textarea>
+  const pratinjau=vid?`<div style="max-width:270px;margin:8px auto"><div style="position:relative;padding-top:177.78%;border-radius:12px;overflow:hidden;background:#000">
+      <iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}?rel=0" title="Pratinjau video" loading="lazy"
+        allow="accelerometer;encrypted-media;picture-in-picture" allowfullscreen
+        style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div></div>`:"";
+  box.innerHTML=`<p><b>✓ Video ${esc(platform)} terbaca.</b> Ini pratinjaunya — kalau ini video yang benar, ketuk tombol hijau: perintah render terkirim ke Muse, mesin mengunduh dari tautan itu & memotongnya. Kamu tidak unggah file apa pun.</p>
+    ${pratinjau}
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      <button class="btn small primary" id="btnCopyClip">Salin Perintah</button>
-      <a class="btn small" href="https://wa.me/?text=${encodeURIComponent(perintah)}" target="_blank" rel="noopener">Kirim via WhatsApp</a>
+      <a class="btn small primary" href="https://wa.me/?text=${encodeURIComponent(perintah)}" target="_blank" rel="noopener">▶ Render Sekarang — Kirim ke Muse</a>
+      <button class="btn small" id="btnCopyClip">Salin Perintah</button>
     </div>
-    <p class="note">Item ini juga sudah masuk Pipeline (status Render). Hasil klip kembali untuk QC + persetujuan persis sebelum jadwal.</p>`;
+    <textarea id="clipCmd" rows="4" readonly style="width:100%;margin-top:8px">${esc(perintah)}</textarea>
+    <p class="note">Kenapa render tidak langsung di HP: browser HP dilarang platform mengunduh video YouTube/Facebook (CORS/aturan platform), jadi yang merender mesin Muse dari tautan ini — hasil klip + kontak QC kembali ke WhatsApp untuk persetujuan persis sebelum jadwal. Item juga sudah masuk Pipeline (status Render).</p>`;
   document.getElementById("btnCopyClip").addEventListener("click",async()=>{
     const t=document.getElementById("clipCmd"); t.select();
     try{ await navigator.clipboard.writeText(perintah); }catch(e){ document.execCommand("copy"); }

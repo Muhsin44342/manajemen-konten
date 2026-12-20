@@ -81,15 +81,16 @@
     <div class="card form">
       <h2>Clipper — Cukup Tempel Tautan, Mesin yang Bekerja</h2>
       <label>Tautan video milik sendiri
-        <input id="clipUrl" type="url" inputmode="url" placeholder="https://youtu.be/… atau tautan video publik lainnya"></label>
+        <input id="clipUrl" type="text" inputmode="url" autocomplete="off" placeholder="Tempel tautan YouTube di sini — youtu.be/… , youtube.com/shorts/… , boleh tanpa https://"></label>
       <label>Target durasi klip (detik) <input id="clipLen" type="number" min="15" max="90" value="35"></label>
       <label>Maksimal klip <input id="clipMax" type="number" min="1" max="12" value="6"></label>
       <button class="btn primary" id="btnClip">▶ Proses dari Tautan</button>
-      <p class="note">Cukup tautan — tidak perlu unggah file. Browser HP tidak boleh mengunduh
-      video YouTube/Facebook langsung, jadi tombol ini menyiapkan perintah prosesnya:
-      salin teksnya, kirim ke Muse, mesin Clipper mengunduh dari tautan itu, memotong di
-      jeda sunyi, dan mengembalikan klip vertikal + kontak QC. Hanya video milik sendiri /
-      berizin; video pribadi/terjadwal tidak bisa diambil dari tautan publik.</p>
+      <p class="note">Cukup tautan — tidak perlu unggah file, boleh tanpa https:// dan boleh teks
+      share utuh. Tombol ini membaca tautannya dan menampilkan pratinjau videonya di sini;
+      lalu ketuk <b>▶ Render Sekarang</b> — perintah terkirim ke Muse dan mesin Clipper yang
+      mengunduh dari tautan itu, memotong di jeda sunyi, mengembalikan klip vertikal + kontak QC
+      (browser HP dilarang platform mengunduh YouTube langsung, jadi render berjalan di mesin Muse).
+      Hanya video milik sendiri / berizin; video pribadi/terjadwal tidak bisa diambil dari tautan publik.</p>
       <div id="clipResult"></div>
     </div>
     <div class="card form">
