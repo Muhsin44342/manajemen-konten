@@ -1,4 +1,4 @@
-const C="nh-studio-v4";const F=["./","index.html","style.css","app.js","manifest.webmanifest"];
+const C="nh-studio-v5";const F=["./","index.html","style.css","app.js","manifest.webmanifest"];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)));});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k))))));
 self.addEventListener("fetch",e=>e.respondWith(

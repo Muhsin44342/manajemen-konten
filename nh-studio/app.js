@@ -145,7 +145,7 @@ function youtubeId(u){
 }
 document.getElementById("btnClip").addEventListener("click",()=>{
   const len=Math.min(90,Math.max(15,+document.getElementById("clipLen").value||35));
-  const maks=Math.min(12,Math.max(1,+document.getElementById("clipMax").value||6));
+  const maks=Math.min(20,Math.max(1,+document.getElementById("clipMax").value||10));
   const box=document.getElementById("clipResult");
   const parsed=normalisasiTautan(document.getElementById("clipUrl").value);
   if(!parsed){
@@ -159,7 +159,7 @@ document.getElementById("btnClip").addEventListener("click",()=>{
   }
   const url=vid?`https://youtu.be/${vid}`:parsed.href;
   document.getElementById("clipUrl").value=url;
-  const perintah=`Clipper dari tautan ini, video milik sendiri: ${url}\nTarget ±${len} detik/klip, maksimal ${maks} klip vertikal. Potong di jeda sunyi, kirim klip + kontak QC, jangan posting/jadwal sebelum aku setujui persis.`;
+  const perintah=`Clipper dari tautan ini, video milik sendiri: ${url}\nLangsung jadi ${maks} klip vertikal terbaik, ±${len} detik/klip, lengkap skor hook + headline + SRT + kontak QC + ZIP. Jangan posting/jadwal sebelum aku setujui persis.`;
   if(!state.jobs.some(j=>j.link===url&&j.status==="Render"))
     state.jobs.push({id:Date.now(),judul:`Clipper ${platform} — ${url}`,channel:"NH_chanel",
       tanggal:new Date().toISOString().slice(0,10),jam:"19:30",jenis:"Cerita",status:"Render",link:url});
