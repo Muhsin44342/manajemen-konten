@@ -47,6 +47,18 @@ label{color:var(--redup);font-weight:700}
 .tombol-mata:active,.tombol-mata:focus-visible{background:var(--kotak);color:var(--teks);outline:2px solid var(--oranye);outline-offset:1px}
 .tombol-mata svg{width:25px;height:25px;pointer-events:none}
 .sembunyi{display:none}
+.upload-channel{background:var(--kartu);border-radius:26px;padding:18px;margin:0 0 18px}
+.upload-channel h2{margin:0;font-size:1.35rem}
+.sistem-jalan{color:var(--hijau);font-weight:800;font-size:.85rem}
+.baris-upload{display:flex;gap:12px;align-items:center;background:var(--kotak);border-radius:16px;padding:12px 14px;margin-top:10px}
+.baris-upload img{width:44px;height:56px;object-fit:cover;border-radius:10px;background:#24160d;flex:none}
+.baris-upload .judul{font-weight:700;line-height:1.3}
+.baris-upload .jam{margin-left:auto;text-align:right;flex:none;color:var(--redup)}
+.terjadwal{color:var(--hijau);font-weight:800;font-size:.8rem;letter-spacing:.04em}
+.menunggu-cek{color:#ffd27e;font-weight:800;font-size:.8rem;letter-spacing:.04em}
+.chip-channel{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip-channel button{background:#24160d;color:var(--teks);border:1px solid var(--garis);border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer}
+.chip-channel button.aktif{background:var(--oranye);color:#2a1607;border-color:var(--oranye)}
 .channel{display:flex;justify-content:space-between;gap:10px;background:var(--kotak);border-radius:18px;padding:16px;margin-bottom:12px}
 @media(max-width:560px){.stat b{font-size:1.65rem}.tab button{font-size:.98rem;padding:12px 12px}}
 </style>
@@ -113,6 +125,21 @@ label{color:var(--redup);font-weight:700}
 
   <section id="panel-channel">
     <div id="daftarChannel"></div>
+    <section class="upload-channel" aria-label="Antrean Upload Channel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2>▶ Antrean Upload Channel</h2><span class="sistem-jalan">● SISTEM JALAN</span>
+      </div>
+      <p class="kecil" style="margin:4px 0 0">Video siap upload di atas, nama channel di bawah — ketuk channel untuk menyaring antrean. Tanpa bolak-balik login untuk pekerjaan rutin.</p>
+      <div id="daftarUploadChannel"><p class="kecil">Masuk dulu untuk melihat antrean live.</p></div>
+      <div class="chip-channel" id="chipChannel">
+        <button data-channel="" class="aktif">Semua</button>
+        <button data-channel="NH_chanel">▶ NH_chanel</button>
+        <button data-channel="Hasna">▶ Hasna</button>
+        <button data-channel="NH Cari Info">▶ NH Cari Info</button>
+        <button data-channel="FB Muhsin">▶ FB Muhsin</button>
+        <button data-channel="TikTok">▶ TikTok</button>
+      </div>
+    </section>
     <section class="antre">
       <h2>🎬 Video Mengantri <span class="badge" id="jmlAntre">2</span></h2>
       <p class="kecil">Ketuk kartu atau tombol Putar untuk melihat lagi. Yang sudah tayang tidak masuk antrean.</p>
@@ -156,8 +183,25 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const urlAman=v=>{try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}};
 const SUPABASE_URL='https://uwvnugmvibkcclnnikwo.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_JEUmwZ0NEq_GjWKlje2RNQ_cOJx7R8U';
-let sb=null,pengguna=null,saluran=null,keputusan={},jobsTerakhir=[],kotak=true;
+let sb=null,pengguna=null,saluran=null,keputusan={},jobsTerakhir=[],kotak=true,channelAktif='',channelsTerakhir=[];
 
+
+const cocokChannel=j=>{
+  if(!channelAktif)return true;
+  const d=(j.destinasi||'').toLowerCase();
+  if(channelAktif==='FB Muhsin')return d.includes('muhsin el faqier')||d.includes('fb muhsin')||d.includes('facebook muhsin');
+  if(channelAktif==='NH Cari Info')return d.includes('nh cari info');
+  if(channelAktif==='NH_chanel')return d.includes('nh_chanel');
+  if(channelAktif==='Hasna')return d.includes('hasna');
+  if(channelAktif==='TikTok')return d.includes('tiktok');
+  return true;
+};
+const jamSlot=j=>{const m=String(j.slot_wib||'').match(/(\d{1,2})[.:](\d{2})/);return m?m[1].padStart(2,'0')+'.'+m[2]:''};
+function barisUpload(j){
+  const cover=urlAman(j.cover_url);
+  const status=j.status==='queued'?'<span class="terjadwal">✓ TERJADWAL</span>':'<span class="menunggu-cek">MENUNGGU CEK</span>';
+  return `<div class="baris-upload">${cover?`<img src="${esc(cover)}" alt="">`:'<span style="font-size:1.8rem">🎬</span>'}<div><div class="judul">${esc(j.judul)} — Siap tayang</div><div class="kecil">${esc(j.destinasi)}</div></div><div class="jam">🕐 ${esc(jamSlot(j))}<br>${status}</div></div>`;
+}
 function kartuJob(j){
   const label={pending_approval:['Menunggu persetujuan','tunggu'],queued:['Terjadwal','ok'],draft:['Draft',''],posted:['Sudah tayang','ok'],failed:['Gagal','tunggu']};
   const [teks,kelas]=label[j.status]||[j.status,''];
@@ -174,20 +218,22 @@ function kartuJob(j){
     <p class="kecil">${esc(j.caption||'')}</p>${tombol}</article>`;
 }
 function gambar(channels,jobs){
-  jobsTerakhir=jobs;
+  jobsTerakhir=jobs;channelsTerakhir=channels;
   const views=channels.reduce((a,c)=>a+(Number(c.views)||0),0);
   const subs=channels.reduce((a,c)=>a+(Number(c.subscribers)||0),0);
-  const antre=jobs.filter(j=>['pending_approval','queued'].includes(j.status));
+  const antreSemua=jobs.filter(j=>['pending_approval','queued'].includes(j.status));
+  const antre=antreSemua.filter(cocokChannel);
   const tunggu=jobs.filter(j=>j.status==='pending_approval').length;
   $('statViews').textContent=pengguna?fmt(views):'—';
   $('statSubs').textContent=pengguna?fmt(subs):'—';
-  $('jmlAntre').textContent=antre.length;$('jmlAntreTab').textContent=tunggu;
-  $('ringkasan').textContent=`${channels.length} destinasi · 165 publish diketahui · ${pengguna?fmt(views):'—'} tayangan diketahui · 16 komentar diketahui · ${pengguna?fmt(subs):'—'} subscriber/pengikut · ${antre.length} antre · ${tunggu} menunggu persetujuan`;
+  $('jmlAntre').textContent=antreSemua.length;$('jmlAntreTab').textContent=tunggu;
+  $('ringkasan').textContent=`${channels.length} destinasi · 165 publish diketahui · ${pengguna?fmt(views):'—'} tayangan diketahui · 16 komentar diketahui · ${pengguna?fmt(subs):'—'} subscriber/pengikut · ${antreSemua.length} antre · ${tunggu} menunggu persetujuan`;
   const terbaru=channels.map(c=>c.updated_at).filter(Boolean).sort().pop();
   if(terbaru)$('waktuSinkron').textContent=new Date(terbaru).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Asia/Jakarta'})+' WIB';
   $('daftarChannel').innerHTML=channels.map(c=>`<div class="channel"><div><b>${esc(c.nama)}</b><div class="kecil">${esc(c.platform)}</div></div><div style="text-align:right"><b>${fmt(c.views)}</b><div class="kecil">tayangan · ${fmt(c.subscribers)} pengikut</div></div></div>`).join('');
   const kelasGrid=kotak?'grid2':'';
   $('daftarJob').className=kelasGrid;$('daftarPustaka').className=kelasGrid;$('daftarBank').className=kelasGrid;
+  $('daftarUploadChannel').innerHTML=antre.map(barisUpload).join('')||'<p class="kecil">Belum ada video siap upload'+(channelAktif?' untuk '+esc(channelAktif):'')+'.</p>';
   $('daftarJob').innerHTML=antre.map(kartuJob).join('')||'<p class="kecil">Belum ada video mengantri.</p>';
   $('daftarPustaka').innerHTML=jobs.map(kartuJob).join('')||'<p class="kecil">Pustaka kosong.</p>';
   $('daftarBank').innerHTML=jobs.filter(j=>j.status==='draft').map(kartuJob).join('')||'<p class="kecil">Belum ada draft di Bank Konten.</p>';
@@ -303,6 +349,11 @@ document.querySelectorAll('[data-mata]').forEach(tombol=>{
     tombol.title=aksi+' '+tombol.dataset.label;
     kolom.focus({preventScroll:true});
   };
+});
+document.querySelectorAll('#chipChannel button').forEach(b=>b.onclick=()=>{
+  channelAktif=b.dataset.channel;
+  document.querySelectorAll('#chipChannel button').forEach(x=>x.classList.toggle('aktif',x===b));
+  gambar(channelsTerakhir,jobsTerakhir);
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 hubungkan();
