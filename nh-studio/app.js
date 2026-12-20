@@ -1,6 +1,10 @@
 "use strict";
 const KEY = "nh-studio-v1";
 const STATUSES = ["Ide","Storyboard","Render","QC","Menunggu Persetujuan","Terjadwal","Tayang"];
+/* Didefinisikan di atas: renderAntrean() sudah dipanggil render() sebelum
+   bagian Antrean di bawah — kalau const ini di bawah, skrip berhenti
+   (ReferenceError) dan tombol-tombol sesudahnya tidak pernah terdaftar. */
+const YT_COLORS=["#2563eb","#7c3aed","#db2777","#0f766e","#ea580c","#0891b2"];
 const SEED = {
   jobs: [
     {id:1,judul:"Adel Ep5 — Adi Demam di Malam Hujan",channel:"NH_chanel",tanggal:"2026-12-21",jam:"16:00",jenis:"Cerita",status:"Terjadwal",link:"https://youtu.be/1jsLqkj-vFw"},
@@ -44,6 +48,21 @@ let state = load();
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.jobs) return s; }catch(e){} return structuredClone(SEED); }
 function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 function esc(s){ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+/* Kirim perintah ke Muse lewat WhatsApp.
+   Perbaikan 2026-12-20: tombol lama berupa tautan wa.me/?text= (tanpa nomor)
+   dengan target="_blank" — di PWA HP ketukannya tidak membuka apa pun,
+   Muhsin melaporkan "tombol RENDER tidak bisa ditekan".
+   Sekarang: tombol <button> besar, navigasi tab yang sama ke
+   api.whatsapp.com/send (pemilih kontak WhatsApp), perintah juga disalin
+   sebagai cadangan. */
+window.kirimKeMuse=(teks,btn)=>{
+  const asli=btn?btn.textContent:"";
+  if(btn){ btn.disabled=true; btn.textContent="Membuka WhatsApp…"; }
+  try{ const c=navigator.clipboard&&navigator.clipboard.writeText(teks); if(c&&c.catch)c.catch(()=>{}); }catch(e){}
+  setTimeout(()=>{ window.location.href="https://api.whatsapp.com/send?text="+encodeURIComponent(teks); },80);
+  setTimeout(()=>{ if(btn){ btn.disabled=false; btn.textContent=asli; } },5000);
+};
+window.kirimDariTombol=btn=>{ window.kirimKeMuse(decodeURIComponent(btn.dataset.teks||""),btn); };
 function badge(status){ const m={"Terjadwal":"green","Tayang":"blue","Menunggu Persetujuan":"red"}; return `<span class="badge ${m[status]||""}">${esc(status)}</span>`; }
 function jobRow(j){ return `<div class="row"><div><b>${esc(j.judul)}</b><div class="meta">${esc(j.tanggal)} ${esc(j.jam)} WIB • ${esc(j.channel)} • ${esc(j.jenis)}${j.link?` • <a href="${esc(j.link)}" target="_blank" rel="noopener">tautan</a>`:""}</div></div>${badge(j.status)}</div>`; }
 
@@ -141,21 +160,24 @@ document.getElementById("btnClip").addEventListener("click",()=>{
   const url=vid?`https://youtu.be/${vid}`:parsed.href;
   document.getElementById("clipUrl").value=url;
   const perintah=`Clipper dari tautan ini, video milik sendiri: ${url}\nTarget ±${len} detik/klip, maksimal ${maks} klip vertikal. Potong di jeda sunyi, kirim klip + kontak QC, jangan posting/jadwal sebelum aku setujui persis.`;
-  state.jobs.push({id:Date.now(),judul:`Clipper ${platform} — ${url.slice(0,48)}`,channel:"NH_chanel",
-    tanggal:new Date().toISOString().slice(0,10),jam:"19:30",jenis:"Cerita",status:"Render",link:url});
+  if(!state.jobs.some(j=>j.link===url&&j.status==="Render"))
+    state.jobs.push({id:Date.now(),judul:`Clipper ${platform} — ${url}`,channel:"NH_chanel",
+      tanggal:new Date().toISOString().slice(0,10),jam:"19:30",jenis:"Cerita",status:"Render",link:url});
   render();
-  const pratinjau=vid?`<div style="max-width:270px;margin:8px auto"><div style="position:relative;padding-top:177.78%;border-radius:12px;overflow:hidden;background:#000">
+  const pratinjau=vid?`<div style="max-width:200px;margin:8px auto"><div style="position:relative;padding-top:177.78%;border-radius:12px;overflow:hidden;background:#000">
       <iframe src="https://www.youtube-nocookie.com/embed/${esc(vid)}?rel=0" title="Pratinjau video" loading="lazy"
         allow="accelerometer;encrypted-media;picture-in-picture" allowfullscreen
         style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe></div></div>`:"";
-  box.innerHTML=`<p><b>✓ Video ${esc(platform)} terbaca.</b> Ini pratinjaunya — kalau ini video yang benar, ketuk tombol hijau: perintah render terkirim ke Muse, mesin mengunduh dari tautan itu & memotongnya. Kamu tidak unggah file apa pun.</p>
-    ${pratinjau}
+  box.innerHTML=`<p><b>✓ Video ${esc(platform)} terbaca.</b> Ketuk tombol hijau besar ini: WhatsApp terbuka, pilih chat Muse, kirim — mesin mengunduh dari tautan itu & memotongnya. Kamu tidak unggah file apa pun.</p>
+    <button type="button" class="btn big render-wa" id="btnRenderClip" data-teks="${encodeURIComponent(perintah)}" onclick="kirimDariTombol(this)">▶ RENDER SEKARANG — Kirim ke Muse</button>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
-      <a class="btn small primary" href="https://wa.me/?text=${encodeURIComponent(perintah)}" target="_blank" rel="noopener">▶ Render Sekarang — Kirim ke Muse</a>
-      <button class="btn small" id="btnCopyClip">Salin Perintah</button>
+      <button type="button" class="btn" id="btnCopyClip">Salin Perintah</button>
     </div>
+    ${pratinjau}
     <textarea id="clipCmd" rows="4" readonly style="width:100%;margin-top:8px">${esc(perintah)}</textarea>
     <p class="note">Kenapa render tidak langsung di HP: browser HP dilarang platform mengunduh video YouTube/Facebook (CORS/aturan platform), jadi yang merender mesin Muse dari tautan ini — hasil klip + kontak QC kembali ke WhatsApp untuk persetujuan persis sebelum jadwal. Item juga sudah masuk Pipeline (status Render).</p>`;
+  const btnRender=document.getElementById("btnRenderClip");
+  if(btnRender) btnRender.scrollIntoView({behavior:"smooth",block:"center"});
   document.getElementById("btnCopyClip").addEventListener("click",async()=>{
     const t=document.getElementById("clipCmd"); t.select();
     try{ await navigator.clipboard.writeText(perintah); }catch(e){ document.execCommand("copy"); }
@@ -205,7 +227,7 @@ function renderExtra(){
     const teks=`Ide baru dari Bank Ide NH Studio: ${x.ide} (niche: ${x.niche}). Buat storyboard + karakter dulu untuk kunilai, jangan langsung render/jadwal.`;
     return `<div class="row"><div><b>${esc(x.ide)}</b><div class="meta">${esc(x.niche)}${x.terkirim?" • ✓ terkirim ke Muse":""}</div></div>
     <span style="display:flex;gap:6px;flex-wrap:wrap">
-      <a class="btn small primary" href="https://wa.me/?text=${encodeURIComponent(teks)}" target="_blank" rel="noopener" onclick="markIdeaSent(${i})">Kirim ke Muse</a>
+      <button type="button" class="btn small primary" data-teks="${encodeURIComponent(teks)}" onclick="markIdeaSent(${i});kirimDariTombol(this)">Kirim ke Muse</button>
       <button class="btn small" onclick="ideaToJob(${i})">Jadikan Produksi</button>
     </span></div>`;
   }).join("")||'<p class="empty">Bank ide kosong.</p>';
@@ -253,7 +275,7 @@ THUMBNAIL: teks kuning besar 2 baris "${judul.toUpperCase().slice(0,34)}?!" + wa
   box.innerHTML=`<textarea id="capOut" rows="11" readonly style="width:100%">${esc(paket)}</textarea>
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       <button class="btn small primary" id="btnCopyCap">Salin Paket</button>
-      <a class="btn small" href="https://wa.me/?text=${encodeURIComponent("Paket teks NH Studio, tolong nilai & sempurnakan:\n"+paket)}" target="_blank" rel="noopener">Kirim ke Muse</a>
+      <button type="button" class="btn small" data-teks="${encodeURIComponent("Paket teks NH Studio, tolong nilai & sempurnakan:\n"+paket)}" onclick="kirimDariTombol(this)">Kirim ke Muse</button>
     </div>`;
   document.getElementById("btnCopyCap").addEventListener("click",async()=>{
     try{ await navigator.clipboard.writeText(paket); }catch(e){ document.getElementById("capOut").select(); document.execCommand("copy"); }
@@ -314,7 +336,6 @@ document.getElementById("btnClipFile").addEventListener("click",async()=>{
 render();
 
 /* ===== Antrean YouTube Automation NH ===== */
-const YT_COLORS=["#2563eb","#7c3aed","#db2777","#0f766e","#ea580c","#0891b2"];
 function ytJobs(jobs){ return jobs.filter(j=>/NH_chanel|Hasna/.test(j.channel)&&j.status!=="Tayang"); }
 function ytStatus(j){
   if(j.status==="Terjadwal") return ["✓ TERJADWAL","ok",100,"Siap tayang"];
@@ -343,15 +364,13 @@ function renderAntrean(jobs){
         <div class="yt-bar"><i style="width:${pct}%"></i></div>
         ${j.status==="Menunggu Persetujuan"?`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
           <button class="btn small primary" onclick="advance(${j.id})">Setujui Persis → Jadwal</button>
-          <a class="btn small" href="https://wa.me/?text=${encodeURIComponent(cmd)}" target="_blank" rel="noopener">Kirim ke Muse</a></div>`:""}
+          <button type="button" class="btn small" data-teks="${encodeURIComponent(cmd)}" onclick="kirimDariTombol(this)">Kirim ke Muse</button></div>`:""}
       </div>
       <div class="yt-when"><div class="jam">◷ ${esc(j.jam.replace(":", "."))}</div>
         <div class="meta">${esc(tgl)} WIB</div>
         <div class="yt-status ${cls}">${label}</div></div>
     </div>`;
   }).join(""):'<p class="empty">Antrean kosong. Masukkan video siap tayang lewat formulir di bawah.</p>';
-  const kirim=document.getElementById("btnKirimAntrean");
-  if(kirim) kirim.href="https://wa.me/?text="+encodeURIComponent(antreanTeks());
 }
 document.getElementById("formAntrean").addEventListener("submit",e=>{
   e.preventDefault(); const f=new FormData(e.target);
@@ -360,6 +379,9 @@ document.getElementById("formAntrean").addEventListener("submit",e=>{
   e.target.reset();
   document.getElementById("antreanMsg").textContent="Masuk antrean. Berikutnya: setujui persis, lalu kirim antrean ke Muse.";
   render();
+});
+document.getElementById("btnKirimAntrean").addEventListener("click",e=>{
+  window.kirimKeMuse(antreanTeks(),e.currentTarget);
 });
 document.getElementById("btnSalinAntrean").addEventListener("click",async()=>{
   try{ await navigator.clipboard.writeText(antreanTeks()); }catch(e){}

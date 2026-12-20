@@ -84,7 +84,7 @@
         <input id="clipUrl" type="text" inputmode="url" autocomplete="off" placeholder="Tempel tautan YouTube di sini — youtu.be/… , youtube.com/shorts/… , boleh tanpa https://"></label>
       <label>Target durasi klip (detik) <input id="clipLen" type="number" min="15" max="90" value="35"></label>
       <label>Maksimal klip <input id="clipMax" type="number" min="1" max="12" value="6"></label>
-      <button class="btn primary" id="btnClip">▶ Proses dari Tautan</button>
+      <button type="button" class="btn primary big" id="btnClip">▶ RENDER — Proses dari Tautan</button>
       <p class="note">Cukup tautan — tidak perlu unggah file, boleh tanpa https:// dan boleh teks
       share utuh. Tombol ini membaca tautannya dan menampilkan pratinjau videonya di sini;
       lalu ketuk <b>▶ Render Sekarang</b> — perintah terkirim ke Muse dan mesin Clipper yang
@@ -143,7 +143,7 @@
         </div>
         <p class="yt-strip">Tanpa bolak-balik login untuk pekerjaan rutin — konektor resmi Muse sudah terhubung.</p>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-          <a class="btn small primary" id="btnKirimAntrean" href="#" target="_blank" rel="noopener">Kirim Antrean ke Muse</a>
+          <button type="button" class="btn small primary" id="btnKirimAntrean">Kirim Antrean ke Muse</button>
           <button class="btn small" id="btnSalinAntrean">Salin Antrean</button>
         </div>
         <p class="note" id="antreanMsg">Intinya, kita siapkan sistemnya sekali, lalu pekerjaan rutin berjalan dari antrean ini.
