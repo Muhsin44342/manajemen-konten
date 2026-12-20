@@ -147,3 +147,136 @@ document.getElementById("btnReset").addEventListener("click",()=>{
 const tick=()=>{ document.getElementById("clock").textContent=new Date().toLocaleString("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"})+" WIB"; }; tick(); setInterval(tick,1000);
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
 render();
+
+/* ===== NH Studio lengkap: otomasi, caption, evaluasi, slot, clipper manual, bank ide terkoneksi ===== */
+function queueHtml(list){ return list.length?list.map(jobRow).join(""):'<p class="empty">Tidak ada item.</p>'; }
+function renderExtra(){
+  const jobs=[...state.jobs].sort((a,b)=>(a.tanggal+a.jam).localeCompare(b.tanggal+b.jam));
+  const yt=jobs.filter(j=>/NH_chanel|Hasna/.test(j.channel)&&j.status!=="Tayang");
+  const fb=jobs.filter(j=>/FB|Facebook|Cari Info/.test(j.channel)&&j.status!=="Tayang");
+  const tt=jobs.filter(j=>/TikTok/.test(j.channel)&&j.status!=="Tayang");
+  const gate=jobs.filter(j=>j.status==="Menunggu Persetujuan");
+  const set=(id,html)=>{const el=document.getElementById(id); if(el) el.innerHTML=html;};
+  set("ytQueue",queueHtml(yt.slice(0,6))); set("fbQueue",queueHtml(fb.slice(0,6)));
+  set("ttQueue",queueHtml(tt.slice(0,6))); set("gateQueue",queueHtml(gate));
+  const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"});
+  const evals=jobs.filter(j=>j.status==="Terjadwal"||j.status==="Tayang").map(j=>{
+    const d=new Date(j.tanggal+"T"+j.jam+":00+07:00");
+    const h24=new Date(d.getTime()+24*3600e3), h72=new Date(d.getTime()+72*3600e3);
+    const f=x=>x.toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+    return `<div class="row"><div><b>${esc(j.judul)}</b><div class="meta">tayang ${esc(j.tanggal)} ${esc(j.jam)} • nilai 24 jam: ${f(h24)} • 72 jam: ${f(h72)} WIB</div></div>${badge(j.status)}</div>`;
+  }).join("");
+  set("evalList",evals||'<p class="empty">Belum ada item terjadwal.</p>');
+  // Bank Ide terkoneksi: tombol kirim ke Muse per ide
+  const box=document.getElementById("ideas");
+  if(box) box.innerHTML=state.ideas.map((x,i)=>{
+    const teks=`Ide baru dari Bank Ide NH Studio: ${x.ide} (niche: ${x.niche}). Buat storyboard + karakter dulu untuk kunilai, jangan langsung render/jadwal.`;
+    return `<div class="row"><div><b>${esc(x.ide)}</b><div class="meta">${esc(x.niche)}${x.terkirim?" • ✓ terkirim ke Muse":""}</div></div>
+    <span style="display:flex;gap:6px;flex-wrap:wrap">
+      <a class="btn small primary" href="https://wa.me/?text=${encodeURIComponent(teks)}" target="_blank" rel="noopener" onclick="markIdeaSent(${i})">Kirim ke Muse</a>
+      <button class="btn small" onclick="ideaToJob(${i})">Jadikan Produksi</button>
+    </span></div>`;
+  }).join("")||'<p class="empty">Bank ide kosong.</p>';
+}
+window.markIdeaSent=i=>{ if(state.ideas[i]){ state.ideas[i].terkirim=true; save(); setTimeout(renderExtra,300); } };
+const _render0=render; render=function(){ _render0(); renderExtra(); };
+
+document.getElementById("btnSlot").addEventListener("click",()=>{
+  const jam=document.getElementById("slotJam").value;
+  const taken=new Set(state.jobs.filter(j=>j.jam===jam&&["Terjadwal","Tayang"].includes(j.status)).map(j=>j.tanggal));
+  const d=new Date(); d.setDate(d.getDate()+1);
+  for(let k=0;k<60;k++){ const s=d.toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"});
+    if(!taken.has(s)){ document.getElementById("slotResult").innerHTML=
+      `Slot kosong berikutnya jam <b>${jam} WIB</b>: <b>${d.toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"})}</b>. Yang sudah terjadwal tidak digeser.`;
+      return; }
+    d.setDate(d.getDate()+1); }
+});
+
+document.getElementById("btnCaption").addEventListener("click",()=>{
+  const topik=document.getElementById("capTopic").value.trim();
+  const jenis=document.getElementById("capJenis").value;
+  const box=document.getElementById("captionResult");
+  if(!topik){ box.innerHTML='<p class="note"><b>Tulis topiknya dulu.</b></p>'; return; }
+  const T=topik.replace(/\s+/g," ");
+  const judul=T.charAt(0).toUpperCase()+T.slice(1);
+  const tags={"Cerita Keluarga":"#ceritakeluarga #ibu #kartuntempel #fypシ #foryou #foryoupage",
+    "Edukasi":"#edukasi #kenapabisa #fypシ #foryou #foryoupage",
+    "Quote":"#quotes #renungan #fypシ #foryou #foryoupage",
+    "Sistem Kreator":"#kontenkreator #fbpropemula #youtubeshorts #fypシ"}[jenis];
+  const cta={"Cerita Keluarga":"Di keluargamu, pernah mengalami hal seperti ini?",
+    "Edukasi":"Kamu baru tahu, atau sudah lama tahu? Jawab di komentar ya!",
+    "Quote":"Bagian mana yang paling kena di hatimu?",
+    "Sistem Kreator":"Bagian produksi mana yang paling melelahkan buatmu?"}[jenis];
+  const paket=
+`JUDUL: ${judul}?! ${tags}
+
+CAPTION:
+${judul}… kadang yang terlihat sepele, menyimpan cerita yang dalam.
+${cta}
+Ikuti NH untuk cerita berikutnya.
+
+(English) ${judul} — sometimes the smallest thing carries the deepest story. Has this happened in your family?
+
+THUMBNAIL: teks kuning besar 2 baris "${judul.toUpperCase().slice(0,34)}?!" + wajah emosi besar + lingkaran merah & panah ke benda kunci.`;
+  box.innerHTML=`<textarea id="capOut" rows="11" readonly style="width:100%">${esc(paket)}</textarea>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn small primary" id="btnCopyCap">Salin Paket</button>
+      <a class="btn small" href="https://wa.me/?text=${encodeURIComponent("Paket teks NH Studio, tolong nilai & sempurnakan:\n"+paket)}" target="_blank" rel="noopener">Kirim ke Muse</a>
+    </div>`;
+  document.getElementById("btnCopyCap").addEventListener("click",async()=>{
+    try{ await navigator.clipboard.writeText(paket); }catch(e){ document.getElementById("capOut").select(); document.execCommand("copy"); }
+    document.getElementById("btnCopyCap").textContent="✓ Tersalin";
+  });
+});
+
+/* Clipper manual: potong file dari HP langsung di browser, vertikal 9:16 */
+let clipObjectUrl=null;
+document.getElementById("clipFile").addEventListener("change",e=>{
+  const f=e.target.files[0]; const v=document.getElementById("clipPreview");
+  if(!f){ v.style.display="none"; return; }
+  if(clipObjectUrl) URL.revokeObjectURL(clipObjectUrl);
+  clipObjectUrl=URL.createObjectURL(f); v.src=clipObjectUrl; v.style.display="block";
+  document.getElementById("clipFileResult").innerHTML=`<p class="note">File siap: <b>${esc(f.name)}</b>. Atur mulai & durasi, lalu potong.</p>`;
+});
+document.getElementById("btnClipFile").addEventListener("click",async()=>{
+  const f=document.getElementById("clipFile").files[0];
+  const box=document.getElementById("clipFileResult");
+  if(!f){ box.innerHTML='<p class="note"><b>Pilih video dari HP dulu.</b></p>'; return; }
+  const start=Math.max(0,+document.getElementById("clipStart").value||0);
+  const dur=Math.min(90,Math.max(5,+document.getElementById("clipDur").value||35));
+  const v=document.getElementById("clipPreview");
+  if(!window.MediaRecorder||!v.captureStream){ box.innerHTML='<p class="note"><b>Browser ini tidak mendukung potong langsung.</b> Pakai cara tautan, atau kirim file-nya ke Muse.</p>'; return; }
+  box.innerHTML=`<p class="note">Memotong ${dur} detik mulai ${start}… jangan tutup halaman.</p>`;
+  try{
+    await new Promise((res,rej)=>{ v.onloadedmetadata=res; v.onerror=rej; if(v.readyState>=1) res(); });
+    const canvas=document.createElement("canvas"); canvas.width=540; canvas.height=960;
+    const ctx=canvas.getContext("2d");
+    const draw=()=>{ const vw=v.videoWidth,vh=v.videoHeight; if(!vw) return;
+      const sw=Math.min(vw,vh*9/16), sx=(vw-sw)/2;
+      ctx.drawImage(v,sx,0,sw,vh,0,0,540,960); };
+    const stream=canvas.captureStream(30);
+    try{ const vs=v.captureStream(); vs.getAudioTracks().forEach(t=>stream.addTrack(t)); }catch(e){}
+    const mime=MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")?"video/webm;codecs=vp9,opus":"video/webm";
+    const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:4_000_000});
+    const chunks=[]; rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+    const done=new Promise(res=>{ rec.onstop=res; });
+    v.currentTime=start;
+    await new Promise(res=>{ v.onseeked=res; setTimeout(res,1500); });
+    let raf; const loop=()=>{ draw(); raf=requestAnimationFrame(loop); };
+    rec.start(500); loop(); await v.play();
+    await new Promise(res=>setTimeout(res,dur*1000));
+    v.pause(); cancelAnimationFrame(raf); rec.stop(); await done;
+    const blob=new Blob(chunks,{type:"video/webm"});
+    const url=URL.createObjectURL(blob);
+    state.jobs.push({id:Date.now(),judul:`Klip manual — ${f.name.slice(0,40)}`,channel:"NH_chanel",
+      tanggal:new Date().toISOString().slice(0,10),jam:"19:30",jenis:"Cerita",status:"QC",link:""});
+    render();
+    box.innerHTML=`<p><b>Klip selesai</b> (${(blob.size/1048576).toFixed(1)} MB, vertikal 540×960).</p>
+      <video src="${url}" controls playsinline style="max-width:260px;width:100%;border-radius:12px"></video>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <a class="btn small primary" href="${url}" download="klip-nh-studio.webm">Unduh Klip</a>
+      </div>
+      <p class="note">Item masuk Pipeline status QC. Kirim klipnya ke Muse untuk subtitle/watermark + persetujuan persis sebelum jadwal.</p>`;
+  }catch(err){ box.innerHTML=`<p class="note"><b>Gagal memotong:</b> ${esc(err.message||err)}. Coba file lain atau cara tautan.</p>`; }
+});
+render();

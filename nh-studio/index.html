@@ -27,6 +27,9 @@
   <button data-tab="clipper">Clipper</button>
   <button data-tab="distribusi">Distribusi</button>
   <button data-tab="ide">Bank Ide</button>
+  <button data-tab="otomasi">Otomasi Channel & Page</button>
+  <button data-tab="caption">Caption & Thumbnail</button>
+  <button data-tab="evaluasi">Evaluasi & Aset Digital</button>
   <button data-tab="sistem">Sistem & Skill</button>
 </nav>
 
@@ -66,6 +69,11 @@
   </section>
 
   <section id="tab-kalender" class="panel">
+    <div class="card form"><h2>Cari Slot Kosong Berikutnya</h2>
+      <label>Jam tayang <select id="slotJam"><option>16:00</option><option>18:00</option><option selected>19:30</option><option>19:45</option></select></label>
+      <button class="btn primary" id="btnSlot">Cari Hari Kosong</button>
+      <p class="note" id="slotResult">Pola Muhsin: mulai di hari kosong, yang sudah terjadwal dibiarkan, geser ke hari berikutnya.</p>
+    </div>
     <div class="card"><h2>Kalender Tayang (urut tanggal)</h2><div id="calendar"></div></div>
   </section>
 
@@ -84,6 +92,18 @@
       berizin; video pribadi/terjadwal tidak bisa diambil dari tautan publik.</p>
       <div id="clipResult"></div>
     </div>
+    <div class="card form">
+      <h2>Clipper — Upload Manual dari HP</h2>
+      <label>Pilih video dari HP <input id="clipFile" type="file" accept="video/*"></label>
+      <label>Mulai (detik) <input id="clipStart" type="number" min="0" value="0"></label>
+      <label>Durasi klip (detik) <input id="clipDur" type="number" min="5" max="90" value="35"></label>
+      <button class="btn primary" id="btnClipFile">✂ Potong Vertikal 9:16 & Unduh</button>
+      <p class="note">Cara kedua selain tautan: file dipotong langsung di browser HP ini
+      (tengah video diambil jadi vertikal 540×960, suara ikut), hasilnya terunduh sebagai
+      file klip. Proses berjalan selama durasi klip — jangan tutup halaman.</p>
+      <video id="clipPreview" controls playsinline style="max-width:260px;width:100%;border-radius:12px;display:none"></video>
+      <div id="clipFileResult"></div>
+    </div>
   </section>
 
   <section id="tab-distribusi" class="panel">
@@ -97,8 +117,66 @@
       <select name="niche"><option>Cerita Keluarga</option><option>Edukasi Hasna</option><option>Quote</option><option>Affiliate</option><option>Sistem Kreator</option></select>
       <button class="btn primary">+ Simpan Ide</button>
       <p class="note" id="ideaMsg"></p>
+      <p class="note">Terkoneksi ke Muse: setiap ide punya tombol <b>Kirim ke Muse</b> —
+      sekali ketuk, ide terkirim lewat WhatsApp dan Muse yang mengeksekusi
+      (storyboard dulu). Tanpa tombol itu ide hanya tersimpan di HP ini.</p>
     </form>
     <div class="card"><div id="ideas"></div></div>
+  </section>
+
+  
+  <section id="tab-otomasi" class="panel">
+    <div class="grid2">
+      <div class="card"><h2>YouTube Automation (NH_chanel + Hasna)</h2>
+        <p class="meta">Upload + jadwal multi-channel tanpa login berulang: Muse mengupload
+        lewat konektor resmi, memasang thumbnail + label AI, dan menjadwalkan di slot pola
+        (cerita 16.00, quote 18.00, edukasi 19.30). Pengingat cek 30 menit sebelum tayang.</p>
+        <div id="ytQueue"></div></div>
+      <div class="card"><h2>Facebook Page & Pribadi Automation</h2>
+        <p class="meta">NH Cari Info (Page) terjadwal resmi; Facebook Muhsin diposting
+        langsung di jamnya oleh sistem. Satu produksi, caption ditulis ulang per rumah —
+        tidak copy-paste. Tidak mengelola puluhan fanpage / mengakali batasan platform.</p>
+        <div id="fbQueue"></div></div>
+      <div class="card"><h2>TikTok Affiliate</h2>
+        <p class="meta">Jadwal 19.45 via Buffer. Keranjang kuning hanya bisa ditempel di
+        aplikasi TikTok oleh Muhsin. Harga/stok dicek ulang sebelum tayang.</p>
+        <div id="ttQueue"></div></div>
+      <div class="card"><h2>Gerbang Persetujuan (tidak bisa dilewati)</h2>
+        <p class="meta">Otomasi berhenti di gerbang ini: tidak ada upload/jadwal sebelum
+        Muhsin menyetujui persis video + caption + tujuan + jam. Setelah disetujui dan
+        terjadwal, sistem menayangkan langsung tanpa bertanya lagi.</p>
+        <div id="gateQueue"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-caption" class="panel">
+    <div class="card form">
+      <h2>Generator Judul, Caption & Thumbnail</h2>
+      <label style="flex:1;min-width:240px">Topik / judul kerja <input id="capTopic" placeholder="mis. Toples di bawah meja warung"></label>
+      <label>Jenis <select id="capJenis"><option>Cerita Keluarga</option><option>Edukasi</option><option>Quote</option><option>Sistem Kreator</option></select></label>
+      <button class="btn primary" id="btnCaption">Buat Paket Teks</button>
+      <p class="note">Mengikuti pola NH: hook konflik + pertanyaan pengakuan, hashtag terkunci
+      per jenis, English ditambahkan di bawah (bukan mengganti), thumbnail teks kuning besar
+      dua baris + lingkaran merah. Hasilnya draf — Muhsin menyetujui persis sebelum jadwal.</p>
+      <div id="captionResult" style="width:100%"></div>
+    </div>
+  </section>
+
+  <section id="tab-evaluasi" class="panel">
+    <div class="grid2">
+      <div class="card"><h2>Evaluasi 24 / 72 Jam</h2>
+        <p class="meta">Jangan nilai per jam, jangan utak-atik yang sudah tayang.
+        Format yang menang diduplikasi; yang mentok diganti hook-nya di produksi berikutnya.</p>
+        <div id="evalList"></div></div>
+      <div class="card"><h2>Aset Digital NH</h2>
+        <ul class="plain">
+          <li>Channel/Page sebagai aset: NH_chanel, Hasna, NH Cari Info, FB Muhsin, TikTok.</li>
+          <li>Bank Konten: karya jadi bisa didistribusikan ulang ke rumah lain.</li>
+          <li>Affiliate TikTok: Kahf, Malona, Azalea, Hamidah (keranjang kuning di aplikasi).</li>
+          <li>Produk/sponsor: keputusan Muhsin nanti — tanpa janji cuan.</li>
+          <li>ClipMaster: mesin produksi 221 skill, dibuat sekali dipakai berkali-kali.</li>
+        </ul></div>
+    </div>
   </section>
 
   <section id="tab-sistem" class="panel">
@@ -117,7 +195,7 @@
     </div>
   </section>
 </main>
-<footer>NH Studio • data tersimpan lokal di perangkat ini • ekspor berkala untuk cadangan</footer>
+<footer>NH Studio • ide & perintah clipper terkirim ke Muse lewat tombolnya; data lain tersimpan lokal di perangkat ini • ekspor berkala untuk cadangan</footer>
 <script src="app.js"></script>
 </body>
 </html>
