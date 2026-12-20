@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NH Studio — Sistem Produksi & Distribusi</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="logo">NH</div>
+    <div><h1>NH Studio</h1><p>Buat sekali — distribusikan ke mana-mana</p></div>
+  </div>
+  <div class="top-actions">
+    <span id="clock" class="clock"></span>
+    <button id="btnExport" class="btn ghost">Ekspor Data</button>
+    <label class="btn ghost file">Impor<input id="fileImport" type="file" accept="application/json" hidden></label>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="ringkasan" class="active">Ringkasan</button>
+  <button data-tab="pipeline">Pipeline Produksi</button>
+  <button data-tab="kalender">Kalender</button>
+  <button data-tab="clipper">Clipper</button>
+  <button data-tab="distribusi">Distribusi</button>
+  <button data-tab="ide">Bank Ide</button>
+  <button data-tab="sistem">Sistem & Skill</button>
+</nav>
+
+<main>
+  <section id="tab-ringkasan" class="panel active">
+    <div class="stats" id="stats"></div>
+    <div class="grid2">
+      <div class="card"><h2>Menunggu Keputusan Muhsin</h2><div id="needApproval"></div></div>
+      <div class="card"><h2>Tayang Berikutnya</h2><div id="nextAir"></div></div>
+    </div>
+    <div class="card"><h2>Alur Sistem NH Studio</h2>
+      <ol class="flow">
+        <li><b>Ide</b> masuk Bank Ide</li><li><b>Storyboard + karakter</b> dinilai dulu</li>
+        <li><b>Render</b> hanya setelah storyboard disetujui</li>
+        <li><b>QC nol kesalahan</b> — cacat dibuka jujur</li>
+        <li><b>Persetujuan persis</b> video + caption + tujuan + jam</li>
+        <li><b>Terjadwal</b> → pengingat cek 30 menit → tayang langsung</li>
+        <li><b>Evaluasi 24/72 jam</b> → format menang diduplikasi</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="tab-pipeline" class="panel">
+    <form id="formJob" class="card form">
+      <h2>Tambah Produksi</h2>
+      <input name="judul" required placeholder="Judul konten">
+      <select name="channel">
+        <option>NH_chanel</option><option>Hasna</option><option>NH Cari Info</option>
+        <option>Facebook Muhsin</option><option>TikTok Affiliate</option>
+      </select>
+      <input name="tanggal" type="date" required>
+      <input name="jam" type="time" value="19:30" required>
+      <select name="jenis"><option>Cerita</option><option>Edukasi</option><option>Quote</option><option>Kuis</option><option>Affiliate</option><option>Sistem/Edukasi Kreator</option></select>
+      <button class="btn primary">+ Masuk Pipeline</button>
+    </form>
+    <div class="kanban" id="kanban"></div>
+  </section>
+
+  <section id="tab-kalender" class="panel">
+    <div class="card"><h2>Kalender Tayang (urut tanggal)</h2><div id="calendar"></div></div>
+  </section>
+
+  <section id="tab-clipper" class="panel">
+    <div class="card form">
+      <h2>Clipper — Video Panjang Milik Sendiri Jadi Klip Pendek</h2>
+      <label>Judul video sumber <input id="clipTitle" placeholder="mis. Long Adel & Adi"></label>
+      <label>Durasi sumber (menit) <input id="clipDur" type="number" min="1" value="12"></label>
+      <label>Target durasi klip (detik) <input id="clipLen" type="number" min="15" max="90" value="35"></label>
+      <button class="btn primary" id="btnClip">Buat Rencana Klip</button>
+      <p class="note">Hanya untuk video milik sendiri / berizin. Klip orang lain = risiko reused content, tidak dipakai.</p>
+      <div id="clipResult"></div>
+    </div>
+  </section>
+
+  <section id="tab-distribusi" class="panel">
+    <div class="grid2" id="channels"></div>
+  </section>
+
+  <section id="tab-ide" class="panel">
+    <form id="formIdea" class="card form">
+      <h2>Bank Ide Anti-Dobel</h2>
+      <input name="ide" required placeholder="Tulis ide baru…">
+      <select name="niche"><option>Cerita Keluarga</option><option>Edukasi Hasna</option><option>Quote</option><option>Affiliate</option><option>Sistem Kreator</option></select>
+      <button class="btn primary">+ Simpan Ide</button>
+      <p class="note" id="ideaMsg"></p>
+    </form>
+    <div class="card"><div id="ideas"></div></div>
+  </section>
+
+  <section id="tab-sistem" class="panel">
+    <div class="grid2">
+      <div class="card"><h2>Mesin di Belakang NH Studio</h2><ul class="plain" id="engines"></ul></div>
+      <div class="card"><h2>Aturan Terkunci</h2><ul class="plain">
+        <li>Tidak posting/jadwal tanpa persetujuan persis Muhsin.</li>
+        <li>Storyboard & karakter dinilai sebelum render.</li>
+        <li>Hook konflik 0–2 detik, payoff 70–90%.</li>
+        <li>Watermark kecil adaptif di setiap karya.</li>
+        <li>Narator bawaan / kloning suara sendiri + label AI.</li>
+        <li>Hemat token: satu pekerjaan selesai dulu, log dipadatkan.</li>
+        <li>Tidak janji cuan/viral; nilai hasil 24/72 jam.</li>
+      </ul>
+      <button class="btn danger" id="btnReset">Reset Data Contoh</button></div>
+    </div>
+  </section>
+</main>
+<footer>NH Studio • data tersimpan lokal di perangkat ini • ekspor berkala untuk cadangan</footer>
+<script src="app.js"></script>
+</body>
+</html>
