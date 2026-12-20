@@ -104,16 +104,32 @@ document.getElementById("formIdea").addEventListener("submit",e=>{
   if(!dup){ state.ideas.unshift({ide,niche:f.get("niche")}); e.target.reset(); render(); }
 });
 document.getElementById("btnClip").addEventListener("click",()=>{
-  const title=document.getElementById("clipTitle").value||"Video sumber";
-  const dur=Math.max(1,+document.getElementById("clipDur").value||1)*60;
+  const url=document.getElementById("clipUrl").value.trim();
   const len=Math.min(90,Math.max(15,+document.getElementById("clipLen").value||35));
-  const n=Math.max(1,Math.floor(dur/len));
-  const hooks=["Konflik paling kuat","Angka paling mengejutkan","Kalimat kunci","Momen paling emosional","Pertanyaan pengakuan"];
-  document.getElementById("clipResult").innerHTML=`<p><b>${n} klip</b> direncanakan dari “${esc(title)}” (±${len} detik/klip):</p>`+
-    Array.from({length:Math.min(n,12)},(_,i)=>{
-      const start=i*len, mm=String(Math.floor(start/60)).padStart(2,"0"), ss=String(start%60).padStart(2,"0");
-      return `<div class="row"><div><b>Klip ${i+1} — mulai ${mm}:${ss}</b><div class="meta">Hook: ${hooks[i%hooks.length]} • karaoke ID+EN • watermark adaptif • QC sebelum jadwal</div></div><span class="badge">skor hook ${92-i*3}</span></div>`;
-    }).join("")+(n>12?`<p class="note">…dan ${n-12} klip berikutnya mengikuti pola yang sama.</p>`:"");
+  const maks=Math.min(12,Math.max(1,+document.getElementById("clipMax").value||6));
+  const box=document.getElementById("clipResult");
+  let parsed; try{ parsed=new URL(url); }catch(e){ parsed=null; }
+  if(!parsed||!/^https?:$/.test(parsed.protocol)){
+    box.innerHTML=`<p class="note"><b>Tautan belum valid.</b> Tempel tautan video publik milik sendiri, mis. https://youtu.be/…</p>`; return;
+  }
+  const host=parsed.hostname.replace(/^www\.|^m\./,"");
+  const platform=/youtube|youtu\.be/.test(host)?"YouTube":/facebook|fb\.watch/.test(host)?"Facebook":/tiktok/.test(host)?"TikTok":host;
+  const perintah=`Clipper dari tautan ini, video milik sendiri: ${url}\nTarget ±${len} detik/klip, maksimal ${maks} klip vertikal. Potong di jeda sunyi, kirim klip + kontak QC, jangan posting/jadwal sebelum aku setujui persis.`;
+  state.jobs.push({id:Date.now(),judul:`Clipper ${platform} — ${url.slice(0,48)}`,channel:"NH_chanel",
+    tanggal:new Date().toISOString().slice(0,10),jam:"19:30",jenis:"Cerita",status:"Render",link:url});
+  render();
+  box.innerHTML=`<p><b>Siap diproses dari tautan ${esc(platform)}.</b> Salin teks ini lalu kirim ke Muse (WhatsApp/chat) — mesin yang mengunduh & memotong, kamu tidak unggah file apa pun:</p>
+    <textarea id="clipCmd" rows="4" readonly style="width:100%">${esc(perintah)}</textarea>
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <button class="btn small primary" id="btnCopyClip">Salin Perintah</button>
+      <a class="btn small" href="https://wa.me/?text=${encodeURIComponent(perintah)}" target="_blank" rel="noopener">Kirim via WhatsApp</a>
+    </div>
+    <p class="note">Item ini juga sudah masuk Pipeline (status Render). Hasil klip kembali untuk QC + persetujuan persis sebelum jadwal.</p>`;
+  document.getElementById("btnCopyClip").addEventListener("click",async()=>{
+    const t=document.getElementById("clipCmd"); t.select();
+    try{ await navigator.clipboard.writeText(perintah); }catch(e){ document.execCommand("copy"); }
+    document.getElementById("btnCopyClip").textContent="✓ Tersalin";
+  });
 });
 document.getElementById("btnExport").addEventListener("click",()=>{
   const a=document.createElement("a");
