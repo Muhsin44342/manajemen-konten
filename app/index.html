@@ -272,6 +272,7 @@ function tampilAkun(){
   $('kartuPassword').classList.toggle('sembunyi',!pengguna);
   $('ketAkun').textContent=pengguna?'Sudah masuk sebagai '+pengguna.email:'Koneksi siap. Masuk dengan password atau kode email.';
 }
+const siap=()=>{if(sb)return true;alert('Koneksi belum siap, butuh internet saat pertama dibuka. Coba lagi sebentar.');hubungkan();return false};
 async function hubungkan(){
   if(!window.supabase){$('ketAkun').textContent='Pustaka belum termuat, butuh internet saat pertama dibuka.';return;}
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
@@ -281,7 +282,7 @@ async function hubungkan(){
   sb.auth.onAuthStateChange(async(_e,session)=>{pengguna=session?session.user:null;tampilAkun();await muatData();dengarkanRealtime();});
   await muatData();dengarkanRealtime();
 }
-$('tombolPassword').onclick=async()=>{
+$('tombolPassword').onclick=async()=>{if(!siap())return;
   const email=$('inEmail').value.trim(),password=$('inPassword').value;
   if(!email||!password){alert('Isi email dan password dulu.');return;}
   $('tombolPassword').disabled=true;
@@ -289,27 +290,27 @@ $('tombolPassword').onclick=async()=>{
   $('tombolPassword').disabled=false;
   $('ketAkun').textContent=error?('Password belum diterima: '+error.message+' — bila belum pernah membuat password, kirim kode ke email dulu, masuk, lalu atur password.'):'Berhasil masuk.';
 };
-$('tombolKode').onclick=async()=>{
+$('tombolKode').onclick=async()=>{if(!siap())return;
   const email=$('inEmail').value.trim();if(!email){alert('Isi email pemilik dulu.');return;}
   $('tombolKode').disabled=true;
   const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
   $('tombolKode').disabled=false;
   $('ketAkun').textContent=error?('Gagal mengirim kode: '+error.message):'Email terkirim. Ketik kode dari email di kotak kode, lalu ketuk Masuk dengan kode.';
 };
-$('tombolOtp').onclick=async()=>{
+$('tombolOtp').onclick=async()=>{if(!siap())return;
   const email=$('inEmail').value.trim(),token=$('inOtp').value.trim();
   if(!email||!token){alert('Isi email dan kode dulu.');return;}
   const {error}=await sb.auth.verifyOtp({email,token,type:'email'});
   $('ketAkun').textContent=error?('Kode belum diterima: '+error.message):'Berhasil masuk. Sekarang atur password tablet di bawah.';
 };
-$('tombolSimpanPassword').onclick=async()=>{
+$('tombolSimpanPassword').onclick=async()=>{if(!siap())return;
   const password=$('inPasswordBaru').value;
   if(password.length<8){alert('Password minimal 8 karakter.');return;}
   const {error}=await sb.auth.updateUser({password});
   $('ketPassword').textContent=error?('Gagal menyimpan: '+error.message):'Password tersimpan ✓ Berikutnya masuk cukup email + password.';
   if(!error)$('inPasswordBaru').value='';
 };
-$('tombolKeluar').onclick=async()=>{await sb.auth.signOut();location.reload();};
+$('tombolKeluar').onclick=async()=>{if(!siap())return;await sb.auth.signOut();location.reload();};
 $('tombolRefresh').onclick=async()=>{
   if(!sb||!pengguna){alert('Masuk dulu.');return;}
   $('tombolRefresh').disabled=true;$('ketRefresh').textContent='Meminta Muse menarik angka terbaru…';
