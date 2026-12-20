@@ -158,6 +158,7 @@ function renderExtra(){
   const gate=jobs.filter(j=>j.status==="Menunggu Persetujuan");
   const set=(id,html)=>{const el=document.getElementById(id); if(el) el.innerHTML=html;};
   set("ytQueue",queueHtml(yt.slice(0,6))); set("fbQueue",queueHtml(fb.slice(0,6)));
+  renderAntrean(jobs);
   set("ttQueue",queueHtml(tt.slice(0,6))); set("gateQueue",queueHtml(gate));
   const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Jakarta"});
   const evals=jobs.filter(j=>j.status==="Terjadwal"||j.status==="Tayang").map(j=>{
@@ -278,5 +279,59 @@ document.getElementById("btnClipFile").addEventListener("click",async()=>{
       </div>
       <p class="note">Item masuk Pipeline status QC. Kirim klipnya ke Muse untuk subtitle/watermark + persetujuan persis sebelum jadwal.</p>`;
   }catch(err){ box.innerHTML=`<p class="note"><b>Gagal memotong:</b> ${esc(err.message||err)}. Coba file lain atau cara tautan.</p>`; }
+});
+render();
+
+/* ===== Antrean YouTube Automation NH ===== */
+const YT_COLORS=["#2563eb","#7c3aed","#db2777","#0f766e","#ea580c","#0891b2"];
+function ytJobs(jobs){ return jobs.filter(j=>/NH_chanel|Hasna/.test(j.channel)&&j.status!=="Tayang"); }
+function ytStatus(j){
+  if(j.status==="Terjadwal") return ["✓ TERJADWAL","ok",100,"Siap tayang"];
+  if(j.status==="Menunggu Persetujuan") return ["MENUNGGU PERSETUJUAN","wait",85,"Siap tayang, menunggu setuju persis"];
+  return [j.status.toUpperCase(),"work",50,"Sedang disiapkan"];
+}
+function antreanTeks(){
+  const jobs=[...state.jobs].sort((a,b)=>(a.tanggal+a.jam).localeCompare(b.tanggal+b.jam));
+  const list=ytJobs(jobs);
+  const lines=list.map((j,i)=>`${String(i+1).padStart(2,"0")}. ${j.judul} — ${j.channel} — ${j.tanggal} ${j.jam} WIB — ${j.status}${j.link?" — "+j.link:""}`);
+  return "Antrean YouTube Automation NH, proses dari antrean ini tanpa aku login berulang:\n"+lines.join("\n")+
+    "\nUpload + pasang thumbnail/label AI + jadwalkan hanya yang sudah kusetujui persis (video, caption, channel, jam). Yang belum disetujui jangan diupload. Pengingat cek 30 menit sebelum tayang.";
+}
+function renderAntrean(jobs){
+  const box=document.getElementById("ytAntrean"); if(!box) return;
+  const list=ytJobs(jobs);
+  box.innerHTML=list.length?list.map((j,i)=>{
+    const [label,cls,pct,sub]=ytStatus(j);
+    const d=new Date(j.tanggal+"T12:00:00+07:00");
+    const tgl=d.toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",weekday:"short",day:"numeric",month:"short"});
+    const cmd=`Upload & jadwalkan dari Antrean YouTube NH: "${j.judul}" ke ${j.channel}, ${j.tanggal} ${j.jam} WIB. Ini persetujuan persisku untuk video, caption, channel, dan jam itu. Pasang thumbnail + label AI, pengingat cek 30 menit sebelum tayang. Aku tidak login berulang, pakai konektor resmi.`;
+    return `<div class="yt-row">
+      <span class="yt-play" style="background:${YT_COLORS[i%YT_COLORS.length]}">▶</span>
+      <div class="yt-main"><b>Video ${String(i+1).padStart(2,"0")} — ${esc(j.judul)}</b>
+        <div class="meta">${esc(sub)} • ${esc(j.channel)} • ${esc(j.jenis)}${j.link?` • <a href="${esc(j.link)}" target="_blank" rel="noopener">tautan</a>`:""}</div>
+        <div class="yt-bar"><i style="width:${pct}%"></i></div>
+        ${j.status==="Menunggu Persetujuan"?`<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button class="btn small primary" onclick="advance(${j.id})">Setujui Persis → Jadwal</button>
+          <a class="btn small" href="https://wa.me/?text=${encodeURIComponent(cmd)}" target="_blank" rel="noopener">Kirim ke Muse</a></div>`:""}
+      </div>
+      <div class="yt-when"><div class="jam">◷ ${esc(j.jam.replace(":", "."))}</div>
+        <div class="meta">${esc(tgl)} WIB</div>
+        <div class="yt-status ${cls}">${label}</div></div>
+    </div>`;
+  }).join(""):'<p class="empty">Antrean kosong. Masukkan video siap tayang lewat formulir di bawah.</p>';
+  const kirim=document.getElementById("btnKirimAntrean");
+  if(kirim) kirim.href="https://wa.me/?text="+encodeURIComponent(antreanTeks());
+}
+document.getElementById("formAntrean").addEventListener("submit",e=>{
+  e.preventDefault(); const f=new FormData(e.target);
+  state.jobs.push({id:Date.now(),judul:f.get("judul"),channel:f.get("channel"),tanggal:f.get("tanggal"),
+    jam:f.get("jam"),jenis:f.get("jenis"),status:"Menunggu Persetujuan",link:""});
+  e.target.reset();
+  document.getElementById("antreanMsg").textContent="Masuk antrean. Berikutnya: setujui persis, lalu kirim antrean ke Muse.";
+  render();
+});
+document.getElementById("btnSalinAntrean").addEventListener("click",async()=>{
+  try{ await navigator.clipboard.writeText(antreanTeks()); }catch(e){}
+  document.getElementById("btnSalinAntrean").textContent="✓ Antrean Tersalin";
 });
 render();

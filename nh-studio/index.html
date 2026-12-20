@@ -126,6 +126,41 @@
 
   
   <section id="tab-otomasi" class="panel">
+    <div class="yt-hero">
+      <div class="yt-hero-head"><span class="yt-num">2</span>
+        <div><h2>YOUTUBE AUTOMATION</h2><p>Upload &amp; jadwal tanpa repot login terus</p></div>
+      </div>
+      <div class="yt-board">
+        <div class="yt-board-head">
+          <div><b>▶ Antrean Upload Channel</b><div class="meta">Sistem otomasi NH — NH_chanel &amp; Hasna</div></div>
+          <span class="yt-live">● SISTEM JALAN</span>
+        </div>
+        <div id="ytAntrean"></div>
+        <div class="yt-channels">
+          <span class="yt-chan">▶ NH_chanel <i></i></span>
+          <span class="yt-chan">▶ Hasna <i></i></span>
+        </div>
+        <p class="yt-strip">Tanpa bolak-balik login untuk pekerjaan rutin — konektor resmi Muse sudah terhubung.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <a class="btn small primary" id="btnKirimAntrean" href="#" target="_blank" rel="noopener">Kirim Antrean ke Muse</a>
+          <button class="btn small" id="btnSalinAntrean">Salin Antrean</button>
+        </div>
+        <p class="note" id="antreanMsg">Intinya, kita siapkan sistemnya sekali, lalu pekerjaan rutin berjalan dari antrean ini.
+        Upload/jadwal nyata tetap lewat konektor resmi Muse + persetujuan persis Muhsin per video.</p>
+      </div>
+      <form id="formAntrean" class="card form" style="margin-top:14px">
+        <h2>+ Masukkan ke Antrean YouTube</h2>
+        <input name="judul" required placeholder="Judul video siap tayang" style="flex:1;min-width:220px">
+        <select name="channel"><option>NH_chanel</option><option>Hasna</option></select>
+        <input name="tanggal" type="date" required>
+        <select name="jam"><option value="16:00">16.00 Cerita</option><option value="18:00">18.00 Quote</option><option value="19:30" selected>19.30 Edukasi</option></select>
+        <select name="jenis"><option>Cerita</option><option>Edukasi</option><option>Quote</option><option>Kuis</option></select>
+        <button class="btn primary">+ Antrekan</button>
+        <p class="note">Masuk antrean sebagai <b>Menunggu Persetujuan</b>. Setelah Muhsin setujui persis
+        (video + caption + channel + jam), ketuk <b>Setujui Persis → Jadwal</b> lalu kirim antreannya ke Muse —
+        Muse yang upload + pasang thumbnail/label AI + jadwalkan, Muhsin tidak login berulang.</p>
+      </form>
+    </div>
     <div class="grid2">
       <div class="card"><h2>YouTube Automation (NH_chanel + Hasna)</h2>
         <p class="meta">Upload + jadwal multi-channel tanpa login berulang: Muse mengupload
