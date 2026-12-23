@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a14">
+<title>Muse Multi Aman — NH</title>
+<style>
+:root{--bg:#070a14;--card:rgba(20,26,44,.72);--card2:rgba(255,255,255,.07);--line:rgba(255,255,255,.16);--txt:#f5f7fc;--mut:#a7b0c4;--acc:#7c5cff;--teal:#14b8a6;--gold:#e7c46a;--red:#fb7185;--pill:#fff;--pilltxt:#0b1020;--input:rgba(0,0,0,.38)}
+body.light{--bg:#eef3ec;--card:rgba(255,255,255,.78);--card2:rgba(0,0,0,.05);--line:rgba(20,40,30,.16);--txt:#14211a;--mut:#5c6b61;--pill:#0f766e;--pilltxt:#fff;--input:rgba(255,255,255,.75)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt)}
+body{background:var(--bg);overflow-x:hidden}
+#wall{position:fixed;inset:-10%;background-size:cover;background-position:center;z-index:0;transition:opacity .3s}
+#wall::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,16,.38),rgba(4,6,16,.78) 78%)}
+body.light #wall::after{background:linear-gradient(180deg,rgba(245,248,240,.35),rgba(238,243,236,.88) 80%)}
+body.theme-aurora #wall::before{content:"";position:absolute;inset:-20%;background:
+ radial-gradient(42% 30% at 18% 30%,rgba(124,92,255,.55),transparent 70%),
+ radial-gradient(46% 34% at 86% 46%,rgba(20,184,166,.48),transparent 70%),
+ radial-gradient(38% 28% at 55% 88%,rgba(190,24,93,.34),transparent 70%);
+ filter:blur(28px);transform:rotate(-8deg)}
+body.theme-obsidian #wall{filter:grayscale(.65) brightness(.55)}
+body.theme-smooth #wall{opacity:.25}
+.wrap{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:22px 18px 118px}
+.brand{font-size:27px;font-weight:900;letter-spacing:1.5px;line-height:1}
+.brand .free{font-size:10px;vertical-align:super;border:1px solid var(--line);border-radius:99px;padding:2px 7px;letter-spacing:1px;color:var(--mut);margin-left:6px}
+.tagline{font-size:10px;letter-spacing:2.6px;color:var(--mut);margin:6px 0 18px;text-transform:uppercase}
+.pageTitle{font-size:21px;font-weight:900;letter-spacing:2px}
+.pageSub{font-size:10px;letter-spacing:2.2px;color:var(--mut);text-transform:uppercase;margin:5px 0 18px}
+.topBtns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+button{font:inherit;border:0;border-radius:99px;padding:13px 16px;background:var(--pill);color:var(--pilltxt);font-weight:800;cursor:pointer;width:100%}
+button.ghost{background:var(--card);color:var(--txt);border:1px solid var(--line);backdrop-filter:blur(12px)}
+button.small{padding:9px 12px;font-size:13px}
+button:active{transform:scale(.985)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid.list{grid-template-columns:1fr}
+.slot,.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;backdrop-filter:blur(14px);box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.card{margin:12px 0}
+.slot{min-height:132px;display:flex;flex-direction:column}
+.addSlot{align-items:center;justify-content:center;text-align:center;color:var(--mut);cursor:pointer}
+.addSlot .plus{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:26px;margin-bottom:10px;color:var(--txt)}
+.avaRow{display:flex;align-items:center;gap:10px}
+.ava{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:900;color:#fff;background-size:cover;background-position:center;border:2px solid rgba(255,255,255,.4);flex:none}
+.slot b{font-size:16px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{color:var(--mut);font-size:12px;margin-top:3px;line-height:1.45}
+.pill{display:inline-block;font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut)}
+.pill.work{color:#5eead4;border-color:var(--teal)}.pill.wait{color:var(--gold);border-color:var(--gold)}.pill.done{color:#93c5fd;border-color:#60a5fa}
+.spacer{flex:1}
+.row{display:flex;gap:8px}.row>*{flex:1}
+input,select,textarea{width:100%;font:inherit;color:var(--txt);background:var(--input);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:6px 0 12px;outline:none}
+label{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}
+h2{font-size:16px;margin:0 0 8px}h3{font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--mut);margin:22px 2px 8px}
+p{color:var(--mut);font-size:14px;line-height:1.55}
+.nav{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;max-width:532px;margin:0 auto;background:rgba(10,14,26,.78);border:1px solid var(--line);border-radius:99px;display:flex;padding:6px;backdrop-filter:blur(16px)}
+body.light .nav{background:rgba(255,255,255,.82)}
+.nav button{background:none;color:var(--mut);border-radius:99px;padding:10px 2px;font-size:12px;font-weight:700}
+.nav button .ic{display:block;font-size:17px;line-height:1.1}
+.nav button.on{background:var(--pill);color:var(--pilltxt)}
+.hide{display:none!important}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px;margin:8px 0 12px}
+.seg button{background:none;color:var(--mut);padding:10px 4px;font-size:13px}
+.seg button.on{background:var(--pill);color:var(--pilltxt)}
+.walls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wthumb{aspect-ratio:3/4;border-radius:16px;border:2px solid var(--line);cursor:pointer;position:relative;overflow:hidden;background-size:cover;background-position:center}
+.wthumb span{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 7px;font-size:11px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.wthumb.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.switch{position:relative;width:56px;height:32px;border-radius:99px;background:rgba(140,150,170,.35);border:1px solid var(--line);flex:none;cursor:pointer}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cbd5e1;transition:.2s}
+.switch.on{background:var(--acc)}.switch.on::after{left:27px;background:#fff}
+.switch.locked.on{background:var(--red)}
+.flex{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.listRow{display:flex;align-items:center;gap:12px;padding:13px 2px;border-top:1px solid var(--line)}
+.listRow:first-of-type{border-top:0}
+.lockIc{width:38px;height:38px;border-radius:12px;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.bar{height:9px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--acc));border-radius:99px}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.chips button{width:auto;background:var(--card);color:var(--txt);border:1px solid var(--line);padding:9px 14px;font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:9;background:#111827;border:1px solid var(--line);color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#lock{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:rgba(5,8,18,.66);backdrop-filter:blur(10px);padding:20px}
+.lockbox{width:100%;max-width:360px;text-align:center}
+.logo{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-weight:900;color:var(--gold);background:rgba(0,0,0,.35);margin:0 auto 12px}
+.dots{font-size:26px;letter-spacing:10px;min-height:34px;color:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pad button{background:var(--card2);color:var(--txt);font-size:20px;padding:16px;border:1px solid var(--line);border-radius:18px}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.sw{width:44px;height:44px;border-radius:14px;border:2px solid var(--line);cursor:pointer}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+.warn{border-color:rgba(251,113,133,.55)}.warn h2{color:var(--red)}
+.backBtn{width:42px;height:42px;border-radius:50%;padding:0;flex:none}
+</style>
+</head>
+<body>
+<div id="wall"></div>
+
+<div id="lock" class="hide">
+  <div class="lockbox card">
+    <div class="logo">NH</div>
+    <h2 id="lockTitle">Masukkan Sandi</h2>
+    <p id="lockHint">Ketik 4 angka sandi. Otomatis lanjut, tidak perlu tekan ✓.</p>
+    <div class="dots" id="dots"></div>
+    <div class="pad" id="pad"></div>
+    <p id="lockMsg" style="color:var(--red);min-height:20px"></p>
+    <button class="ghost small" id="resetPin" type="button">Lupa sandi / tidak bisa masuk? Atur ulang</button>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+
+  <!-- ===== AKUN ===== -->
+  <section id="tab-akun">
+    <div class="flex"><div><div class="brand">MUSE MULTI<span class="free">AMAN</span></div>
+    <div class="tagline" data-i18n="tagline">Semua akunmu, satu tempat</div></div>
+    <button class="ghost backBtn" id="bellBtn" title="Pengingat">🔔</button></div>
+    <div class="topBtns">
+      <button id="goBroadcast">▶&nbsp; Broadcast</button>
+      <button class="ghost" id="talkBtn">🔒&nbsp; Muse Talk</button>
+    </div>
+    <button id="addBtnTop" type="button" style="margin-bottom:14px;font-size:16px;padding:16px">＋ TAMBAHKAN AKUN</button>
+    <div class="grid" id="slots"></div>
+    <div class="card" id="addForm">
+      <h2 data-i18n="addAccount">Tambahkan Akun</h2>
+      <label data-i18n="slotName">Nama slot</label><input id="newName" placeholder="Contoh: Akun Utama">
+      <label>Email akun (boleh kosong, TANPA kata sandi)</label><input id="newEmail" type="email" inputmode="email" autocomplete="off" placeholder="Contoh: nama@gmail.com">
+      <label data-i18n="browserPath">Jalur browser / aplikasi akun ini</label>
+      <select id="newPath"><option>Chrome</option><option>Firefox</option><option>Edge</option><option>Brave</option><option>Samsung Internet</option><option>Aplikasi Muse</option><option>Lainnya</option></select>
+      <label data-i18n="avatarColor">Warna avatar</label>
+      <div class="swatches" id="colorPick"></div>
+      <button id="addSlot" type="button" style="font-size:16px;padding:16px">SIMPAN AKUN</button>
+      <p id="addMsg" style="color:#5eead4;font-weight:700"></p>
+      <p data-i18n="browserNote">Penting jujur: satu browser hanya memegang satu sesi login Muse. Slot mencatat akun mana tinggal di browser mana, lalu membuka muse.ai. Akun kedua login di browser kedua — sesinya tidak saling menendang.</p>
+    </div>
+  </section>
+
+  <!-- ===== BROADCAST ===== -->
+  <section id="tab-broadcast" class="hide">
+    <div class="flex" style="justify-content:flex-start"><button class="ghost backBtn" data-back>‹</button>
+    <div><div class="pageTitle">BROADCAST</div><div class="pageSub" style="margin-bottom:0" data-i18n="bcSub">Satu pesan ke banyak akun</div></div></div>
+    <div style="height:16px"></div>
+    <textarea id="bcText" rows="3" placeholder="Tulis pesan broadcast…"></textarea>
+    <div class="chips">
+      <button data-tpl="Cek Muse Talk ya, ada yang nunggu ACC owner.">Cek Muse Talk</button>
+      <button data-tpl="Lapor progres pekerjaan terakhir ya.">Lapor Progres</button>
+      <button data-tpl="Cek stok konten ya, ada yang nunggu ACC owner.">Cek Stok</button>
+    </div>
+    <div class="flex"><b data-i18n="pickTargets">Pilih akun tujuan</b><span class="meta" id="bcCount"></span></div>
+    <div class="card" id="bcSlots" style="padding:6px 16px"></div>
+    <p data-i18n="bcNote">Cara aman: pesan disalin, slot dibuka, kamu tempel &amp; kirim sendiri. Mengisi dan mengeklik kirim otomatis butuh suntik script ke sesi login — tidak dipakai.</p>
+    <button id="bcSend" data-i18n="send">Kirim</button>
+    <div style="height:10px"></div>
+    <button class="ghost" id="bcWake" data-i18n="wakeAll">Bangunkan Semua</button>
+  </section>
+
+  <!-- ===== MONITOR ===== -->
+  <section id="tab-monitor" class="hide">
+    <div class="pageTitle">MONITOR</div>
+    <div class="pageSub" data-i18n="monSub">Status &amp; pemakaian tiap akun</div>
+    <div id="monList"></div>
+    <p data-i18n="monNote">Status dan pemakaian ditandai sendiri. Membacanya langsung dari halaman Muse butuh suntik script ke sesi login — tidak dipakai di versi aman.</p>
+  </section>
+
+  <!-- ===== SESI ===== -->
+  <section id="tab-sesi" class="hide">
+    <div class="pageTitle">SESI</div>
+    <div class="pageSub" data-i18n="sesiSub">Tab hangat &amp; cookie login</div>
+    <div class="card"><h2 data-i18n="sesiMem">Sesi &amp; Memori</h2>
+      <p data-i18n="sesiMemNote">Versi aman tidak memegang cookie login sama sekali. Sesi tiap akun tinggal di browsernya masing-masing; aplikasi ini hanya mencatat pemetaannya.</p></div>
+    <div class="card"><h2 data-i18n="activeTab">Tab Aktif di RAM</h2>
+      <p data-i18n="activeTabNote">Menutup tab browser tidak menghapus login. Tab yang kamu tinggalkan tetap mengingat akunnya di browser itu.</p>
+      <div id="sesiActive"></div></div>
+    <div class="card"><h2 data-i18n="savedLogin">Cookie Login Tersimpan</h2>
+      <p data-i18n="savedLoginNote">Tersimpan di browser tujuan, bukan di aplikasi ini.</p>
+      <div id="sesiList"></div></div>
+  </section>
+
+  <!-- ===== PENGATURAN ===== -->
+  <section id="tab-set" class="hide">
+    <div class="pageTitle" data-i18n="settings">PENGATURAN</div>
+    <div class="pageSub" data-i18n="setSub">Tampilan, wallpaper, dan tema</div>
+
+    <h3 data-i18n="language">Bahasa</h3>
+    <div class="seg" id="langSeg">
+      <button data-lang="id">◎ Bahasa Indonesia</button>
+      <button data-lang="en">◎ English</button>
+    </div>
+
+    <h3 data-i18n="accountLayout">Tampilan Daftar Akun</h3>
+    <div class="seg" id="layoutSeg">
+      <button data-layout="grid">▦ Grid</button>
+      <button data-layout="list">☰ List</button>
+    </div>
+
+    <h3>Wallpaper</h3>
+    <div class="card">
+      <div class="walls" id="wallPick"></div>
+      <div style="height:12px"></div>
+      <label class="ghost" style="display:block;text-align:center;border:1px solid var(--line);border-radius:99px;padding:12px;cursor:pointer;color:var(--txt);letter-spacing:0;text-transform:none;font-size:14px;font-weight:700">
+        🖼 <span data-i18n="customWall">Custom Wallpaper</span>
+        <input type="file" id="wallFile" accept="image/*" class="hide">
+      </label>
+      <button class="ghost small" id="wallReset" style="margin-top:10px;color:var(--red)">🗑 <span data-i18n="removeWall">Hapus wallpaper</span></button>
+    </div>
+
+    <h3 data-i18n="theme">Tema</h3>
+    <div class="seg" id="themeSeg">
+      <button data-theme="smooth">Tema Smooth</button>
+      <button data-theme="aurora">Aurora</button>
+      <button data-theme="obsidian">Obsidian</button>
+    </div>
+    <p id="themeNote" style="margin-top:-4px"></p>
+    <div class="seg" id="modeSeg">
+      <button data-mode="light">☀ Cerah</button>
+      <button data-mode="dark">☾ Gelap</button>
+    </div>
+
+    <h3 data-i18n="keepAlive">Slot Tetap Hidup</h3>
+    <div class="card">
+      <div class="flex"><div><b data-i18n="keepAliveTitle">Jaga slot tetap hidup</b>
+      <p style="margin:4px 0 0" data-i18n="keepAliveNote">Menjaga layar tetap menyala selama aplikasi terbuka. Baterai lebih boros saat menyala.</p></div>
+      <div class="switch" id="wakeSwitch" role="switch" aria-checked="false" tabindex="0"></div></div>
+      <p data-i18n="batteryNote">Optimasi baterai: Android bisa menidurkan browser di latar. Bila slot sering tertutup, izinkan browser berjalan di latar dari Pengaturan Android.</p>
+    </div>
+
+    <h3 data-i18n="security">Keamanan</h3>
+    <div class="card">
+      <h2 data-i18n="pinTitle">Kunci Sandi</h2>
+      <p id="pinState"></p>
+      <div class="row">
+        <button class="ghost small" id="lockNow" data-i18n="lockNow">Kunci Sekarang</button>
+        <button class="ghost small" id="changePin" data-i18n="changePin">Ganti Sandi</button>
+      </div>
+      <label style="display:block;margin-top:14px" data-i18n="autoLock">Kunci otomatis setelah tidak dipakai</label>
+      <select id="autoLock"><option value="1">1 menit</option><option value="5">5 menit</option><option value="15">15 menit</option><option value="0">Tidak pernah</option></select>
+    </div>
+    <div class="card warn">
+      <div class="flex"><div><h2 style="margin:0">Auto Approve Izin</h2>
+      <p style="margin:4px 0 0" data-i18n="aaSub">Tombol terpisah • mati bawaan</p></div>
+      <div class="switch locked" id="aaSwitch" role="switch" aria-checked="false" tabindex="0"></div></div>
+      <p data-i18n="aaNote">Menyalakan ini berarti aplikasi mengeklik kartu izin Muse otomatis tanpa kamu tap. Itu hanya bisa dengan menyuntik script ke sesi login — persis yang membuat aplikasi tertutup tidak aman untuk akun utama. Di versi aman tombol ini sengaja dikunci mati.</p>
+    </div>
+
+    <h3 data-i18n="network">Jaringan</h3>
+    <div class="card" style="padding:6px 16px">
+      <div class="listRow"><span class="lockIc">🔒</span><div><b>VPN &amp; Cek IP</b><div class="meta" data-i18n="netNote">Tidak dipakai — aplikasi ini tidak melewatkan trafikmu ke mana pun.</div></div></div>
+      <div class="listRow"><span class="lockIc">🔒</span><div><b>Proxy Semua Akun</b><div class="meta" data-i18n="netNote2">Tidak dipakai demi keamanan sesi login.</div></div></div>
+      <div class="listRow"><span class="lockIc">🔒</span><div><b>Proxy per Akun</b><div class="meta" data-i18n="netNote2">Tidak dipakai demi keamanan sesi login.</div></div></div>
+    </div>
+
+    <h3 data-i18n="about">Tentang</h3>
+    <div class="card">
+      <div class="flex"><span>ⓘ Muse Multi Aman — NH</span><span class="meta">Versi 3.0 terbuka</span></div>
+      <p data-i18n="aboutNote">Tidak menyuntik script, tidak membaca email/password/chat/token, tidak ada server. Data hanya di perangkat ini. Kode satu file ini terbuka.</p>
+      <button class="ghost small" id="wipe" data-i18n="wipe">Hapus Semua Data Lokal</button>
+    </div>
+  </section>
+</div>
+
+<nav class="nav">
+  <button data-tab="akun" class="on"><span class="ic">👤</span><span data-i18n="navAccount">Akun</span></button>
+  <button data-tab="monitor"><span class="ic">∿</span>Monitor</button>
+  <button data-tab="sesi"><span class="ic">▦</span>Sesi</button>
+  <button data-tab="set"><span class="ic">⚙</span><span data-i18n="navSettings">Pengaturan</span></button>
+</nav>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const memStore={};
+const store={get(k,d){try{const v=localStorage.getItem("mma_"+k);return v?JSON.parse(v):(k in memStore?memStore[k]:d)}catch(e){return k in memStore?memStore[k]:d}},
+ set(k,v){memStore[k]=v;try{localStorage.setItem("mma_"+k,JSON.stringify(v));return true}catch(e){return false}}};
+const COLORS=["#0f766e","#b45309","#1d4ed8","#be185d","#6d28d9","#15803d","#b91c1c","#334155"];
+const WALLS=[
+ ["Fajar Tenang","linear-gradient(170deg,#f6d9b8,#e8a2a2 45%,#5b4a7a)"],
+ ["Sirkuit Neon","linear-gradient(160deg,#03140f,#0a3d2e 40%,#123a7a 75%,#3b0764)"],
+ ["Sutra","linear-gradient(150deg,#17102e,#3b2a63 38%,#0f3b3a 72%,#070a14)"],
+ ["Bulan","linear-gradient(175deg,#0b1026,#1c2a52 55%,#0a0f22)"],
+ ["Kota Malam","linear-gradient(165deg,#050914,#10224a 45%,#0e3a3a 80%,#050914)"],
+ ["Prisma","linear-gradient(155deg,#0a0a18,#23235c 35%,#0f4c4c 65%,#4a1042)"]
+];
+const I18N={
+ id:{tagline:"Semua akunmu, satu tempat",addAccount:"Tambahkan Akun",slotName:"Nama slot",browserPath:"Jalur browser / aplikasi akun ini",avatarColor:"Warna avatar",
+ browserNote:"Penting jujur: satu browser hanya memegang satu sesi login Muse. Slot mencatat akun mana tinggal di browser mana, lalu membuka muse.ai. Akun kedua login di browser kedua — sesinya tidak saling menendang.",
+ bcSub:"Satu pesan ke banyak akun",pickTargets:"Pilih akun tujuan",send:"Kirim",wakeAll:"Bangunkan Semua",
+ bcNote:"Cara aman: pesan disalin, slot dibuka, kamu tempel & kirim sendiri. Mengisi dan mengeklik kirim otomatis butuh suntik script ke sesi login — tidak dipakai.",
+ monSub:"Status & pemakaian tiap akun",monNote:"Status dan pemakaian ditandai sendiri. Membacanya langsung dari halaman Muse butuh suntik script ke sesi login — tidak dipakai di versi aman.",
+ sesiSub:"Tab hangat & cookie login",sesiMem:"Sesi & Memori",sesiMemNote:"Versi aman tidak memegang cookie login sama sekali. Sesi tiap akun tinggal di browsernya masing-masing; aplikasi ini hanya mencatat pemetaannya.",
+ activeTab:"Tab Aktif di RAM",activeTabNote:"Menutup tab browser tidak menghapus login. Tab yang kamu tinggalkan tetap mengingat akunnya di browser itu.",
+ savedLogin:"Cookie Login Tersimpan",savedLoginNote:"Tersimpan di browser tujuan, bukan di aplikasi ini.",
+ settings:"PENGATURAN",setSub:"Tampilan, wallpaper, dan tema",language:"Bahasa",accountLayout:"Tampilan Daftar Akun",
+ customWall:"Custom Wallpaper",removeWall:"Hapus wallpaper",theme:"Tema",keepAlive:"Slot Tetap Hidup",
+ keepAliveTitle:"Jaga slot tetap hidup",keepAliveNote:"Menjaga layar tetap menyala selama aplikasi terbuka. Baterai lebih boros saat menyala.",
+ batteryNote:"Optimasi baterai: Android bisa menidurkan browser di latar. Bila slot sering tertutup, izinkan browser berjalan di latar dari Pengaturan Android.",
+ security:"Keamanan",pinTitle:"Kunci Sandi",lockNow:"Kunci Sekarang",changePin:"Ganti Sandi",autoLock:"Kunci otomatis setelah tidak dipakai",
+ aaSub:"Tombol terpisah • mati bawaan",aaNote:"Menyalakan ini berarti aplikasi mengeklik kartu izin Muse otomatis tanpa kamu tap. Itu hanya bisa dengan menyuntik script ke sesi login — persis yang membuat aplikasi tertutup tidak aman untuk akun utama. Di versi aman tombol ini sengaja dikunci mati.",
+ network:"Jaringan",netNote:"Tidak dipakai — aplikasi ini tidak melewatkan trafikmu ke mana pun.",netNote2:"Tidak dipakai demi keamanan sesi login.",
+ about:"Tentang",aboutNote:"Tidak menyuntik script, tidak membaca email/password/chat/token, tidak ada server. Data hanya di perangkat ini. Kode satu file ini terbuka.",
+ wipe:"Hapus Semua Data Lokal",navAccount:"Akun",navSettings:"Pengaturan"},
+ en:{tagline:"All your accounts, one place",addAccount:"Add Account",slotName:"Slot name",browserPath:"Browser / app path for this account",avatarColor:"Avatar color",
+ browserNote:"Honest note: one browser holds one Muse login session. A slot records which account lives in which browser, then opens muse.ai. Log the second account into a second browser.",
+ bcSub:"One message to many accounts",pickTargets:"Pick target accounts",send:"Send",wakeAll:"Wake All",
+ bcNote:"Safe way: the message is copied, the slot opens, you paste & send yourself. Auto-fill and auto-click need script injection into the login session — not used.",
+ monSub:"Status & usage per account",monNote:"Status and usage are marked by you. Reading them live from Muse needs script injection into the login session — not used in the safe version.",
+ sesiSub:"Warm tabs & login cookies",sesiMem:"Session & Memory",sesiMemNote:"The safe version holds no login cookies at all. Each account session lives in its own browser; this app only records the mapping.",
+ activeTab:"Active Tabs in RAM",activeTabNote:"Closing a browser tab does not erase the login. The tab you leave keeps remembering its account in that browser.",
+ savedLogin:"Saved Login Cookies",savedLoginNote:"Stored in the target browser, not in this app.",
+ settings:"SETTINGS",setSub:"Display, wallpaper, and theme",language:"Language",accountLayout:"Account List Layout",
+ customWall:"Custom Wallpaper",removeWall:"Remove wallpaper",theme:"Theme",keepAlive:"Keep Slots Alive",
+ keepAliveTitle:"Keep slots alive",keepAliveNote:"Keeps the screen on while the app is open. Uses more battery while on.",
+ batteryNote:"Battery optimization: Android may sleep background browsers. If slots keep closing, allow the browser to run in background from Android Settings.",
+ security:"Security",pinTitle:"PIN Lock",lockNow:"Lock Now",changePin:"Change PIN",autoLock:"Auto-lock after idle",
+ aaSub:"Separate switch • off by default",aaNote:"Turning this on means the app clicks Muse permission cards automatically. That only works by injecting script into your login session — exactly what makes closed apps unsafe for a main account. Locked off here.",
+ network:"Network",netNote:"Not used — this app routes your traffic nowhere.",netNote2:"Not used, to protect the login session.",
+ about:"About",aboutNote:"No script injection, no reading email/password/chat/tokens, no server. Data stays on this device. This one file is open code.",
+ wipe:"Erase All Local Data",navAccount:"Accounts",navSettings:"Settings"}
+};
+let slots=store.get("slots",[
+ {id:1,name:"Akun Utama",path:"Chrome",color:COLORS[0],status:"idle",last:"",avatar:"",opens:0,usage:0},
+ {id:2,name:"Akun Kedua",path:"Firefox",color:COLORS[2],status:"idle",last:"",avatar:"",opens:0,usage:0}]);
+slots.forEach(s=>{s.opens=s.opens||0;s.usage=s.usage||0});
+let pickColor=COLORS[0],bcPick=new Set(slots.map(s=>s.id));
+const STATUS={idle:["Siaga",""],work:["Sedang bekerja","work"],wait:["Menunggu izin","wait"],done:["Selesai","done"]};
+function toast(m){const t=document.createElement("div");t.className="toast";t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3000)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveSlots(){return store.set("slots",slots)}
+function avaHtml(s){return `<div class="ava" style="background-color:${s.color};${s.avatar?`background-image:url(${s.avatar})`:""}">${s.avatar?"":esc((s.name[0]||"?").toUpperCase())}</div>`}
+
+/* ===== Bahasa ===== */
+function applyLang(){
+ const lang=store.get("lang","id");
+ $$("[data-i18n]").forEach(el=>{const k=el.dataset.i18n;if(I18N[lang][k])el.textContent=I18N[lang][k]});
+ $$("#langSeg button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+ document.documentElement.lang=lang;
+}
+$$("#langSeg button").forEach(b=>b.onclick=()=>{store.set("lang",b.dataset.lang);applyLang();toast(b.dataset.lang==="id"?"Bahasa Indonesia":"English")});
+
+/* ===== Tema, mode, layout, wallpaper ===== */
+const THEME_NOTE={smooth:"Flat minimalis dan ringan, tanpa latar gambar.",aurora:"Gradasi aurora hidup di belakang kaca.",obsidian:"Hitam pekat, kaca gelap, aksen ungu."};
+function applyTheme(){
+ const theme=store.get("theme","aurora"),mode=store.get("mode","dark");
+ document.body.className=`theme-${theme}${mode==="light"?" light":""}`;
+ $$("#themeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.theme===theme));
+ $$("#modeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.mode===mode));
+ $("#themeNote").textContent=THEME_NOTE[theme];
+}
+$$("#themeSeg button").forEach(b=>b.onclick=()=>{store.set("theme",b.dataset.theme);applyTheme();toast("Tema: "+b.textContent.trim())});
+$$("#modeSeg button").forEach(b=>b.onclick=()=>{store.set("mode",b.dataset.mode);applyTheme()});
+function applyLayout(){
+ const l=store.get("layout","grid");
+ $("#slots").classList.toggle("list",l==="list");
+ $$("#layoutSeg button").forEach(b=>b.classList.toggle("on",b.dataset.layout===l));
+}
+$$("#layoutSeg button").forEach(b=>b.onclick=()=>{store.set("layout",b.dataset.layout);applyLayout();toast(b.dataset.layout==="grid"?"Tampilan grid":"Tampilan list")});
+function applyWall(){
+ const w=store.get("wall",{type:"preset",i:2});
+ $("#wall").style.backgroundImage=w.type==="img"?`url(${w.data})`:w.type==="none"?"none":WALLS[w.i][1];
+ $$("#wallPick .wthumb").forEach((el,i)=>el.classList.toggle("on",w.type==="preset"&&w.i===i));
+}
+$("#wallPick").innerHTML=WALLS.map((w,i)=>`<div class="wthumb" data-i="${i}" style="background:${w[1]}"><span>${w[0]}</span></div>`).join("");
+$$("#wallPick .wthumb").forEach(el=>el.onclick=()=>{store.set("wall",{type:"preset",i:+el.dataset.i});applyWall();toast("Wallpaper diganti")});
+$("#wallFile").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>{const c=document.createElement("canvas"),s=Math.min(1,900/img.width);
+  c.width=img.width*s;c.height=img.height*s;c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  store.set("wall",{type:"img",data:c.toDataURL("image/jpeg",.82)});applyWall();toast("Wallpaper diganti")};
+ img.src=url};
+$("#wallReset").onclick=()=>{store.set("wall",{type:"none"});applyWall();toast("Wallpaper dihapus")};
+
+/* ===== Akun ===== */
+function renderSlots(){
+ $("#slots").innerHTML=slots.map(s=>`
+  <div class="slot">
+    <div class="avaRow">${avaHtml(s)}<div style="min-width:0"><b>${esc(s.name)}</b>
+    <div class="meta">${esc(s.email||"")}${s.email?"<br>":""}${esc(s.path)}${s.last?" • Terakhir aktif "+esc(s.last):""}</div></div></div>
+    <div class="meta">Sisa token: ditandai di Monitor</div>
+    <div class="spacer"></div>
+    <span class="pill ${STATUS[s.status][1]}" style="align-self:flex-start">${STATUS[s.status][0]}</span>
+    <div style="height:10px"></div>
+    <button class="small" data-open="${s.id}">Buka Muse</button>
+    <div class="row" style="margin-top:8px">
+      <button class="ghost small" data-ava="${s.id}">Avatar</button>
+      <button class="ghost small" data-del="${s.id}">Hapus</button>
+    </div>
+  </div>`).join("")+
+  `<div class="slot addSlot" id="addCard"><div class="plus">+</div><b>Tambahkan Akun</b></div>`;
+ $$("[data-open]").forEach(b=>b.onclick=()=>openSlot(+b.dataset.open));
+ $$("[data-del]").forEach(b=>b.onclick=()=>{if(!confirm("Hapus slot ini?"))return;
+   slots=slots.filter(s=>s.id!==+b.dataset.del);bcPick.delete(+b.dataset.del);saveSlots();renderAll()});
+ $$("[data-ava]").forEach(b=>b.onclick=()=>pickAvatar(+b.dataset.ava));
+ const openAdd=()=>{$("#addForm").classList.remove("hide");$("#addForm").scrollIntoView({block:"start"});setTimeout(()=>$("#newName").focus(),350)};
+ $("#addCard").onclick=openAdd;$("#addBtnTop").onclick=openAdd;
+ renderBroadcast();renderMonitor();renderSesi();
+}
+function openSlot(id){
+ const s=slots.find(x=>x.id===id);if(!s)return;
+ s.last=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});s.opens++;
+ saveSlots();renderSlots();
+ toast(`Membuka muse.ai — jalur "${s.path}" untuk ${s.name}`);
+ const w=window.open("https://muse.ai","_blank","noopener");if(!w)location.href="https://muse.ai";
+}
+function pickAvatar(id){
+ const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
+ inp.onchange=()=>{const f=inp.files[0];if(!f)return;
+  const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=192;
+   const sc=Math.max(192/img.width,192/img.height);
+   c.getContext("2d").drawImage(img,(192-img.width*sc)/2,(192-img.height*sc)/2,img.width*sc,img.height*sc);
+   slots.find(x=>x.id===id).avatar=c.toDataURL("image/jpeg",.85);
+   saveSlots();renderSlots();toast("Avatar diganti")};
+  img.src=url};
+ inp.click();
+}
+$("#colorPick").innerHTML=COLORS.map(c=>`<div class="sw" data-c="${c}" style="background:${c}"></div>`).join("");
+$$("#colorPick .sw").forEach(el=>el.onclick=()=>{pickColor=el.dataset.c;
+ $$("#colorPick .sw").forEach(x=>x.classList.toggle("on",x===el))});
+$("#colorPick .sw").classList.add("on");
+$("#addSlot").onclick=()=>{
+ if(slots.length>=10)return toast("Maksimal 10 slot");
+ const name=$("#newName").value.trim()||("Akun "+(slots.length+1));
+ const email=$("#newEmail").value.trim();
+ const s={id:Date.now(),name,email,path:$("#newPath").value,color:pickColor,status:"idle",last:"",avatar:"",opens:0,usage:0};
+ slots.push(s);bcPick.add(s.id);$("#newName").value="";$("#newEmail").value="";
+ const ok=saveSlots();renderSlots();
+ $("#addMsg").textContent="✓ Akun tersimpan: "+name+(ok?"":" (hanya sesi ini — buka di Chrome agar permanen)");
+ toast("Akun tersimpan: "+name);
+ $("#slots").scrollIntoView({block:"start"});
+};
+$("#bellBtn").onclick=()=>toast("Tidak ada pengingat baru");
+$("#talkBtn").onclick=()=>alert("Muse Talk antar akun butuh aplikasi menyuntik script ke sesi login tiap akun dan membaca isi chat.\n\nDi versi aman fitur ini dikunci. Untuk koordinasi antar akun, pakai Broadcast aman: satu pesan disalin ke tiap slot, kamu kirim sendiri.");
+
+/* ===== Broadcast aman ===== */
+function renderBroadcast(){
+ $("#bcCount").textContent=`${bcPick.size} dipilih`;
+ $("#bcSlots").innerHTML=slots.map(s=>`
+  <div class="listRow">${avaHtml(s)}
+   <div style="flex:1;min-width:0"><b>${esc(s.name)}</b>
+   <div class="meta" style="color:#5eead4">${bcPick.has(s.id)?"Siap kirim":"Tidak dipilih"} • ${esc(s.path)}</div></div>
+   <div class="switch ${bcPick.has(s.id)?"on":""}" data-bcpick="${s.id}" role="switch" aria-checked="${bcPick.has(s.id)}" tabindex="0"></div>
+  </div>`).join("")||"<p>Belum ada slot.</p>";
+ $$("[data-bcpick]").forEach(el=>el.onclick=()=>{
+   const id=+el.dataset.bcpick;bcPick.has(id)?bcPick.delete(id):bcPick.add(id);renderBroadcast()});
+}
+$$("[data-tpl]").forEach(b=>b.onclick=()=>{$("#bcText").value=b.dataset.tpl;$("#bcText").focus()});
+async function copyBc(){
+ const t=$("#bcText").value.trim();if(!t){toast("Tulis pesannya dulu");return false}
+ try{await navigator.clipboard.writeText(t)}catch(e){toast("Gagal menyalin otomatis — salin manual");return false}
+ return true;
+}
+$("#bcSend").onclick=async()=>{
+ const targets=slots.filter(s=>bcPick.has(s.id));
+ if(!targets.length)return toast("Pilih minimal satu akun tujuan");
+ if(!await copyBc())return;
+ toast(`Pesan tersalin untuk ${targets.length} akun — tempel & kirim di slot pertama, lalu ulangi di slot berikutnya`);
+ openSlot(targets[0].id);
+};
+$("#bcWake").onclick=()=>{
+ const targets=slots.filter(s=>bcPick.has(s.id));
+ if(!targets.length)return toast("Pilih minimal satu akun tujuan");
+ targets.forEach(s=>{s.status="work"});saveSlots();renderSlots();
+ toast(`${targets.length} slot ditandai bekerja — buka satu per satu dari tab Akun`);
+ showTab("akun");
+};
+
+/* ===== Monitor manual ===== */
+function renderMonitor(){
+ $("#monList").innerHTML=slots.map(s=>`
+  <div class="card">
+    <div class="avaRow">${avaHtml(s)}<div style="flex:1;min-width:0"><b>${esc(s.name)}</b>
+    <div class="meta">${esc(s.path)}${s.last?" • terakhir aktif "+esc(s.last):" • belum dibuka"} • ${s.opens}× dibuka</div></div>
+    <span class="pill ${STATUS[s.status][1]}">${STATUS[s.status][0]}</span></div>
+    <div class="flex" style="margin-top:12px"><span class="meta">Pemakaian ditandai sendiri</span><b>${s.usage}%</b></div>
+    <div class="bar"><i style="width:${s.usage}%"></i></div>
+    <input type="range" min="0" max="100" step="5" value="${s.usage}" data-usage="${s.id}">
+    <div class="row">${Object.keys(STATUS).map(k=>`<button class="ghost small" data-st="${s.id}:${k}">${STATUS[k][0]}</button>`).join("")}</div>
+  </div>`).join("")||"<p>Belum ada slot.</p>";
+ $$("[data-st]").forEach(b=>b.onclick=()=>{const[id,st]=b.dataset.st.split(":");
+   slots.find(s=>s.id===+id).status=st;saveSlots();renderSlots()});
+ $$("[data-usage]").forEach(r=>r.onchange=()=>{
+   slots.find(s=>s.id===+r.dataset.usage).usage=+r.value;saveSlots();renderMonitor()});
+}
+
+/* ===== Sesi ===== */
+function renderSesi(){
+ const active=slots.filter(s=>s.opens>0);
+ $("#sesiActive").innerHTML=active.length?active.map(s=>`
+   <div class="listRow"><span class="lockIc">▦</span><div><b>${esc(s.name)}</b>
+   <div class="meta">${esc(s.path)} • terakhir aktif ${esc(s.last)}</div></div></div>`).join("")
+  :"<p>Belum ada tab yang dibuka dari aplikasi ini.</p>";
+ $("#sesiList").innerHTML=slots.map(s=>`
+   <div class="listRow"><span class="lockIc">🔒</span><div><b>${esc(s.name)}</b>
+   <div class="meta">${s.opens}× dibuka${s.last?" • Dibuka "+esc(s.last):""} • login tinggal di ${esc(s.path)}</div></div></div>`).join("");
+}
+
+/* ===== Jaga slot tetap hidup (Wake Lock) ===== */
+let wakeLock=null;
+async function setWake(on){
+ const sw=$("#wakeSwitch");
+ if(on){
+   if(!("wakeLock" in navigator)){toast("Perangkat/browser ini tidak mendukung jaga layar");return}
+   try{wakeLock=await navigator.wakeLock.request("screen");
+     sw.classList.add("on");sw.setAttribute("aria-checked","true");store.set("wake",true);
+     toast("Layar dijaga tetap menyala selama aplikasi terbuka");
+   }catch(e){toast("Tidak bisa menjaga layar: "+e.message)}
+ }else{
+   try{await wakeLock?.release()}catch(e){}
+   wakeLock=null;sw.classList.remove("on");sw.setAttribute("aria-checked","false");store.set("wake",false);
+ }
+}
+$("#wakeSwitch").onclick=()=>setWake(!$("#wakeSwitch").classList.contains("on"));
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="visible"&&store.get("wake",false)&&!wakeLock)setWake(true)});
+
+/* ===== Kunci sandi lokal ===== */
+/* SHA-256 murni JS: cadangan bila crypto.subtle tidak ada
+   (file dibuka di penampil WhatsApp / konteks tidak aman).
+   Hasilnya identik dengan crypto.subtle, sandi lama tetap cocok. */
+function sha256Hex(str){
+ const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+ let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+ const bytes=[...new TextEncoder().encode(str)],bitLen=bytes.length*8;
+ bytes.push(0x80);while(bytes.length%64!==56)bytes.push(0);
+ for(let i=7;i>=0;i--)bytes.push(Math.floor(bitLen/Math.pow(2,i*8))%256);
+ const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let off=0;off<bytes.length;off+=64){
+  const w=new Array(64);
+  for(let i=0;i<16;i++)w[i]=(bytes[off+i*4]<<24)|(bytes[off+i*4+1]<<16)|(bytes[off+i*4+2]<<8)|bytes[off+i*4+3];
+  for(let i=16;i<64;i++){const s0=rr(w[i-15],7)^rr(w[i-15],18)^(w[i-15]>>>3),s1=rr(w[i-2],17)^rr(w[i-2],19)^(w[i-2]>>>10);
+   w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+  let[a,b,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){
+   const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0;
+   const S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&b)^(a&c)^(b&c),t2=(S0+mj)|0;
+   h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b;b=a;a=(t1+t2)|0}
+  H=[(H[0]+a)|0,(H[1]+b)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0]}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+}
+async function hashPin(pin,salt){
+ const s=salt+":"+pin;
+ if(window.crypto&&crypto.subtle&&crypto.subtle.digest){
+  try{const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+   return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("")}catch(e){/* lanjut cadangan */}}
+ return sha256Hex(s);
+}
+function makeSalt(){
+ const a=new Uint8Array(16);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+ else for(let i=0;i<16;i++)a[i]=Math.floor(Math.random()*256);
+ return [...a].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+let pinBuf="",pinMode="unlock",pinFirst="",fails=0,lockTimer=null;
+function showLock(mode){pinMode=mode;pinBuf="";pinFirst="";
+ $("#lock").classList.remove("hide");drawDots();
+ $("#lockTitle").textContent=mode==="create"?"Langkah 1: Buat Sandi 4 Angka":"Masukkan Sandi";$("#lockMsg").textContent=""}
+function hideLock(){$("#lock").classList.add("hide");armAutoLock()}
+function drawDots(){$("#dots").textContent="●".repeat(pinBuf.length)||"○ ○ ○ ○"}
+$("#pad").innerHTML=[1,2,3,4,5,6,7,8,9,"C",0,"✓"].map(k=>`<button data-k="${k}">${k}</button>`).join("");
+$$("#pad button").forEach(b=>b.onclick=async()=>{
+ try{
+ const k=b.dataset.k;
+ if(k==="C"){pinBuf="";$("#lockMsg").textContent=""}
+ else if(k==="✓"){if(pinBuf.length>=4)await tryPin();else $("#lockMsg").textContent="Ketik 4 angka dulu.";return}
+ else if(pinBuf.length<8)pinBuf+=k;
+ drawDots();
+ const saved=store.get("pin",null);
+ if(pinMode==="create"&&pinBuf.length===4)await tryPin();
+ else if(pinMode==="unlock"&&saved&&pinBuf.length>=(saved.len||4))await tryPin();
+ }catch(e){pinBuf="";drawDots();
+  $("#lockMsg").textContent="Gagal memeriksa sandi di penampil ini. Buka file ini di Chrome, atau ketuk Atur ulang di bawah."}
+});
+$("#resetPin").onclick=()=>{
+ if(!confirm("Atur ulang Muse Multi Aman di perangkat ini?\n\nSandi lokal dan slot/wallpaper yang tersimpan di penampil ini akan dihapus, lalu kamu membuat sandi baru. Akun Muse dan sesi login di browser TIDAK terpengaruh."))return;
+ try{Object.keys(localStorage).filter(k=>k.startsWith("mma_")).forEach(k=>localStorage.removeItem(k))}catch(e){}
+ location.reload();
+};
+async function tryPin(){
+ if(pinMode==="create"){
+  if(pinBuf.length<4)return;
+  if(!pinFirst){pinFirst=pinBuf;pinBuf="";drawDots();$("#lockTitle").textContent="Langkah 2: Ulangi 4 Angka Tadi";
+   $("#lockMsg").textContent="Ketik 4 angka yang sama sekali lagi.";return}
+  if(pinBuf!==pinFirst){pinBuf="";pinFirst="";drawDots();
+   $("#lockTitle").textContent="Langkah 1: Buat Sandi 4 Angka";$("#lockMsg").textContent="Sandi tidak sama, ulangi dari awal.";return}
+  const salt=makeSalt();
+  const savedOk=store.set("pin",{salt,len:pinBuf.length,hash:await hashPin(pinBuf,salt)});
+  pinBuf="";pinFirst="";updatePinState();hideLock();
+  toast(savedOk?"Sandi tersimpan di perangkat ini"
+   :"Penyimpanan tidak tersedia di penampil ini — aplikasi dibuka untuk sesi ini. Buka file di Chrome agar sandi tersimpan.");return;
+ }
+ const saved=store.get("pin",null);if(!saved){hideLock();return}
+ if(await hashPin(pinBuf,saved.salt)===saved.hash){pinBuf="";fails=0;hideLock()}
+ else{pinBuf="";fails++;drawDots();$("#lockMsg").textContent="Sandi salah, coba lagi."}
+}
+function updatePinState(){$("#pinState").textContent=store.get("pin",null)
+ ?"Sandi aktif. Aplikasi terkunci saat dibuka dan setelah tidak dipakai.":"Sandi belum dibuat."}
+$("#lockNow").onclick=()=>showLock(store.get("pin",null)?"unlock":"create");
+$("#changePin").onclick=()=>showLock("create");
+$("#autoLock").value=String(store.get("autoLock",5));
+$("#autoLock").onchange=e=>{store.set("autoLock",+e.target.value);armAutoLock()};
+function armAutoLock(){clearTimeout(lockTimer);const m=store.get("autoLock",5);
+ if(m>0&&store.get("pin",null))lockTimer=setTimeout(()=>showLock("unlock"),m*60000)}
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev,()=>{
+ if($("#lock").classList.contains("hide"))armAutoLock()},{passive:true}));
+
+/* ===== Auto approve: terpisah, dikunci mati ===== */
+$("#aaSwitch").onclick=()=>{
+ toast("Auto approve dikunci mati di versi aman — izin tetap kamu tap sendiri");
+ alert("Auto approve tidak dinyalakan.\n\nMenyalakannya berarti aplikasi mengeklik kartu izin Muse otomatis. Itu hanya bisa dengan menyuntik script ke sesi login kamu — persis yang membuat aplikasi tertutup seperti Musenatix tidak aman untuk akun utama.\n\nTombol ini sengaja terpisah dan mati bawaan. Izin tetap kamu tap sendiri.");
+};
+
+/* ===== Navigasi ===== */
+function showTab(t){
+ $$(".nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab===t));
+ ["akun","broadcast","monitor","sesi","set"].forEach(x=>$("#tab-"+x).classList.toggle("hide",x!==t));
+ window.scrollTo({top:0});
+}
+$$(".nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$("#goBroadcast").onclick=()=>showTab("broadcast");
+$$("[data-back]").forEach(b=>b.onclick=()=>showTab("akun"));
+$("#wipe").onclick=()=>{
+ if(!confirm("Hapus semua slot, wallpaper, tema, dan sandi lokal?"))return;
+ Object.keys(localStorage).filter(k=>k.startsWith("mma_")).forEach(k=>localStorage.removeItem(k));
+ location.reload();
+};
+function renderAll(){renderSlots()}
+applyLang();applyTheme();applyLayout();applyWall();renderAll();updatePinState();
+if(store.get("wake",false))setWake(true);
+if(store.get("pin",null))showLock("unlock");else showLock("create");
+</script>
+</body>
+</html>
