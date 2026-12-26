@@ -1,0 +1,69 @@
+name: Render Air Sungai
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "render-air-sungai/**"
+      - ".github/workflows/render-air-sungai.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cek alat
+        run: |
+          node --version
+          which google-chrome || which chromium || which chromium-browser
+          ffmpeg -version | head -1 || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+
+      - name: Siapkan narasi
+        working-directory: render-air-sungai
+        run: cat film.html.part* > film.html && base64 -d narasi.mp3.b64 > narasi.mp3 && ls -lh
+
+      - name: Uji 1 frame
+        working-directory: render-air-sungai
+        run: node render.mjs --frame 50 bukti.jpg && ls -lh bukti.jpg
+
+      - name: Render frame 4 potongan paralel
+        working-directory: render-air-sungai
+        env:
+          FPS: "30"
+          W: "960"
+          H: "540"
+        run: |
+          MULAI=0  SELESAI=28  node render.mjs > chunk1.log 2>&1 &
+          MULAI=28 SELESAI=56  node render.mjs > chunk2.log 2>&1 &
+          MULAI=56 SELESAI=84  node render.mjs > chunk3.log 2>&1 &
+          MULAI=84 SELESAI=111 node render.mjs > chunk4.log 2>&1 &
+          wait
+          tail -n 3 chunk1.log chunk2.log chunk3.log chunk4.log
+          ls frame | wc -l
+
+      - name: Gabung MP4 + narasi
+        working-directory: render-air-sungai
+        run: |
+          ffmpeg -y -framerate 30 -i frame/%05d.jpg -i narasi.mp3 \
+            -f lavfi -i "aevalsrc='0.045*sin(2*PI*261.63*t)+0.04*sin(2*PI*329.63*t)+0.04*sin(2*PI*392*t)+0.025*sin(2*PI*523.25*t)':s=48000:d=112" \
+            -f lavfi -i "anoisesrc=color=pink:duration=112:amplitude=0.05:sample_rate=48000" \
+            -filter_complex "[0:v]format=yuv420p[v];[1:a]loudnorm=I=-14:TP=-1:LRA=11[narr];[2:a]tremolo=f=0.15:d=0.5,lowpass=f=900[pad];[3:a]lowpass=f=480,volume=0.35[alam];[narr][pad][alam]amix=inputs=3:normalize=0,alimiter=limit=0.95[a]" \
+            -map "[v]" -map "[a]" -c:v libx264 -profile:v main -pix_fmt yuv420p -crf 20 \
+            -color_range tv -preset fast -c:a aac -b:a 160k -movflags +faststart -shortest \
+            hasil-air-sungai.mp4
+          ls -lh hasil-air-sungai.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,pix_fmt -of default=noprint_wrappers=1 hasil-air-sungai.mp4
+
+      - name: Unggah hasil
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-air-sungai
+          path: |
+            render-air-sungai/hasil-air-sungai.mp4
+            render-air-sungai/bukti.jpg
+          retention-days: 14
